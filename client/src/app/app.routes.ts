@@ -12,7 +12,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/projects/projects').then((m) => m.ProjectsPage),
   },
   { path: 'inbox', title: 'Inbox · Threadline', loadComponent: comingSoon, data: { title: 'Inbox', phase: 'Phase 5' } },
-  { path: 'import', title: 'Import · Threadline', loadComponent: comingSoon, data: { title: 'Import', phase: 'Phase 3' } },
+  {
+    path: 'import',
+    title: 'Import · Threadline',
+    loadComponent: () => import('./pages/import/import').then((m) => m.ImportPage),
+  },
   { path: 'export', title: 'Export · Threadline', loadComponent: comingSoon, data: { title: 'Export', phase: 'Phase 4' } },
   { path: '**', redirectTo: '' },
 ];

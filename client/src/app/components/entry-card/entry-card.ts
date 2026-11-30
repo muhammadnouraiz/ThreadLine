@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { formatDay, weekday } from '../../core/dates';
+import { entryDayLabel, formatDay } from '../../core/dates';
 import { Entry, Project } from '../../core/models';
 import { linesToTasks, tasksToLines } from '../../core/tasks';
 import { ApiService, errorMessage } from '../../services/api.service';
@@ -98,7 +98,7 @@ export class EntryCard {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly dayLabel = computed(() => `${formatDay(this.entry().date)} • ${weekday(this.entry().date)}`);
+  protected readonly dayLabel = computed(() => entryDayLabel(this.entry().date, this.entry().endDate));
   protected readonly sourceLabel = computed(() => SOURCE_LABELS[this.entry().source]);
 
   /** Active projects, plus the entry's own project even if it was made inactive. */

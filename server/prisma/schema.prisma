@@ -45,10 +45,12 @@ model FolderRule {
   @@index([projectId])
 }
 
-/// One project on one day.
+/// One project on one day. `endDate` is set only for an entry that covers
+/// several days, such as "06–07 Oct 2026 • Tuesday and Wednesday".
 model Entry {
   id            Int          @id @default(autoincrement())
   date          DateTime     @db.Date
+  endDate       DateTime?    @db.Date
   projectId     Int?
   status        EntryStatus  @default(DRAFT)
   source        EntrySource  @default(MANUAL)

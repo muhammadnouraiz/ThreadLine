@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { entriesRouter } from './routes/entries.js';
+import { importRouter } from './routes/import.js';
 import { projectsRouter } from './routes/projects.js';
 
 /**
@@ -11,7 +12,8 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '1mb' }));
+  // Large enough for an import confirm of a big JSON backup; below Vercel's 4.5 MB cap.
+  app.use(express.json({ limit: '4mb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
@@ -19,6 +21,7 @@ export function createApp() {
 
   app.use('/api/projects', projectsRouter);
   app.use('/api/entries', entriesRouter);
+  app.use('/api/import', importRouter);
 
   app.use('/api', notFound);
   app.use(errorHandler);

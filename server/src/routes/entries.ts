@@ -49,6 +49,7 @@ export function toEntryDto(e: EntryWithRelations) {
   return {
     id: e.id,
     date: dateToDay(e.date),
+    endDate: e.endDate ? dateToDay(e.endDate) : null,
     status: e.status,
     source: e.source,
     folder: e.folder,
@@ -125,6 +126,8 @@ entriesRouter.patch('/:id', async (req, res) => {
       where: { id },
       data: {
         date: body.date ? dayToDate(body.date) : undefined,
+        // A multi-day entry moved on or past its last day becomes a single day.
+        endDate: body.date && current.endDate && dateToDay(current.endDate) <= body.date ? null : undefined,
         projectId: body.projectId,
         // Bumps updatedAt even when only the tasks changed.
         updatedAt: new Date(),

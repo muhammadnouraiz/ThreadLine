@@ -1,7 +1,17 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Entry, EntryChanges, EntryFilters, NewEntry, Project, ProjectInput } from '../core/models';
+import {
+  Entry,
+  EntryChanges,
+  EntryFilters,
+  ImportBatch,
+  ImportPreview,
+  ImportResult,
+  NewEntry,
+  Project,
+  ProjectInput,
+} from '../core/models';
 
 /** Every HTTP call the app makes goes through here. */
 @Injectable({ providedIn: 'root' })
@@ -54,6 +64,31 @@ export class ApiService {
 
   approveAll(): Observable<{ approved: number; skipped: number }> {
     return this.http.post<{ approved: number; skipped: number }>('/api/entries/approve-all', {});
+  }
+
+  // Import
+
+  previewImport(file: File): Observable<ImportPreview> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<ImportPreview>('/api/import/preview', form);
+  }
+
+  confirmImport(preview: ImportPreview): Observable<ImportResult> {
+    return this.http.post<ImportResult>('/api/import/confirm', {
+      fileName: preview.fileName,
+      kind: preview.kind,
+      projects: preview.projects.map(({ isNew, entryCount, ...p }) => p),
+      entries: preview.entries.filter((e) => !e.duplicate).map(({ duplicate, ...e }) => e),
+    });
+  }
+
+  listImportBatches(): Observable<ImportBatch[]> {
+    return this.http.get<ImportBatch[]>('/api/import/batches');
+  }
+
+  undoImport(batchId: number): Observable<{ removed: number }> {
+    return this.http.delete<{ removed: number }>(`/api/import/${batchId}`);
   }
 }
 

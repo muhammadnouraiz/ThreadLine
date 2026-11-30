@@ -38,10 +38,29 @@ export function weekday(day: string): string {
   return WEEKDAYS[toDate(day).getUTCDay()];
 }
 
-/** "14 Sep 2026" */
+/** "02 Nov 2026" (two-digit day, as in the Word report's day headings) */
 export function formatDay(day: string): string {
   const d = toDate(day);
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `${String(d.getUTCDate()).padStart(2, '0')} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/**
+ * Day heading for an entry, as the Word report writes it:
+ *   "14 Sep 2026 • Monday"
+ *   "06–07 Oct 2026 • Tuesday and Wednesday"   (multi-day entry)
+ */
+export function entryDayLabel(date: string, endDate: string | null): string {
+  if (!endDate || endDate <= date) return `${formatDay(date)} • ${weekday(date)}`;
+
+  const start = toDate(date);
+  const end = toDate(endDate);
+  const sameMonth = start.getUTCMonth() === end.getUTCMonth() && start.getUTCFullYear() === end.getUTCFullYear();
+  const range = sameMonth
+    ? `${String(start.getUTCDate()).padStart(2, '0')}–${formatDay(endDate)}`
+    : `${formatDay(date)} – ${formatDay(endDate)}`;
+  const days = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+  const joiner = days === 2 ? 'and' : 'to';
+  return `${range} • ${weekday(date)} ${joiner} ${weekday(endDate)}`;
 }
 
 /** "14 Sep" */

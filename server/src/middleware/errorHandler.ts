@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { MulterError } from 'multer';
 import { ZodError } from 'zod';
 import { Prisma } from '../generated/prisma/client.js';
 
@@ -49,6 +50,17 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       res.status(400).json({ error: 'A referenced record does not exist' });
       return;
     }
+  }
+
+  if (err instanceof MulterError) {
+    const tooBig = err.code === 'LIMIT_FILE_SIZE';
+    res.status(tooBig ? 413 : 400).json({ error: tooBig ? 'The file is larger than 4 MB.' : 'Upload one file at a time.' });
+    return;
+  }
+
+  if (err?.type === 'entity.too.large') {
+    res.status(413).json({ error: 'The request is too large.' });
+    return;
   }
 
   // Malformed JSON body from express.json()
