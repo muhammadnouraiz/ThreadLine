@@ -17,6 +17,10 @@ export const routes: Routes = [
     title: 'Import · Threadline',
     loadComponent: () => import('./pages/import/import').then((m) => m.ImportPage),
   },
-  { path: 'export', title: 'Export · Threadline', loadComponent: comingSoon, data: { title: 'Export', phase: 'Phase 4' } },
+  {
+    path: 'export',
+    title: 'Export · Threadline',
+    loadComponent: () => import('./pages/export/export').then((m) => m.ExportPage),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -1,3 +1,4 @@
+import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import { backupFile, type BackupEntry, type BackupProject } from '../lib/backup.js';
 import { dateToDay, dayToDate } from '../lib/dates.js';
@@ -73,8 +74,35 @@ function isoFromParts(day: number, monthName: string, year: number): string | nu
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
+/**
+ * Project colors, read from the raw Word XML (mammoth drops colors). In the
+ * report each day heading has a colored left border and ends with a tab and
+ * the project name: that border color becomes the project's color.
+ */
+async function readProjectColors(buffer: Buffer): Promise<Map<string, string>> {
+  const colors = new Map<string, string>();
+  try {
+    const zip = await JSZip.loadAsync(buffer);
+    const xml = await zip.file('word/document.xml')?.async('string');
+    if (!xml) return colors;
+    for (const [paragraph] of xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)) {
+      const border = /<w:pBdr>[\s\S]*?<w:left [^>]*w:color="([0-9A-Fa-f]{6})"/.exec(paragraph);
+      if (!border) continue;
+      const text = [...paragraph.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('');
+      const tab = text.lastIndexOf('\t');
+      if (tab === -1) continue;
+      const name = decodeEntities(text.slice(tab + 1)).trim();
+      if (name && !colors.has(name.toLowerCase())) colors.set(name.toLowerCase(), `#${border[1].toLowerCase()}`);
+    }
+  } catch {
+    // Colors are a nicety; the import works without them.
+  }
+  return colors;
+}
+
 export async function parseDocx(buffer: Buffer): Promise<ParsedImport> {
   const { value: html } = await mammoth.convertToHtml({ buffer });
+  const colors = await readProjectColors(buffer);
   const blocks = toBlocks(html);
 
   const warnings: string[] = [];
@@ -154,10 +182,13 @@ export async function parseDocx(buffer: Buffer): Promise<ParsedImport> {
   finishEntry();
 
   // Every project named in the log, with its summary when the report has one.
-  const names = [...new Set(entries.map((e) => e.project!))];
+  // Projects are listed in the report's summary order (then any others in log
+  // order) so they are created, and later exported, in the same order.
+  const inLog = new Set(entries.map((e) => e.project!));
+  const names = [...new Set([...[...summaries.keys()].filter((n) => inLog.has(n)), ...inLog])];
   const projects: BackupProject[] = names.map((name) => {
     const lines = summaries.get(name);
-    return { name, summary: lines?.length ? lines.join('\n') : null };
+    return { name, color: colors.get(name.toLowerCase()), summary: lines?.length ? lines.join('\n') : null };
   });
 
   return { kind: 'docx', projects, entries, warnings };

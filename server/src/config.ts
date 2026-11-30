@@ -12,4 +12,6 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   /** Pooled connection used by the running app. */
   databaseUrl: process.env.DATABASE_URL,
+  /** Name printed on the Word report and used in its file name. */
+  reportAuthor: process.env.REPORT_AUTHOR?.trim() || 'Nouraiz',
 };

@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, catchError, from, map, mergeMap, throwError } from 'rxjs';
 import {
   Entry,
   EntryChanges,
@@ -90,6 +90,65 @@ export class ApiService {
   undoImport(batchId: number): Observable<{ removed: number }> {
     return this.http.delete<{ removed: number }>(`/api/import/${batchId}`);
   }
+
+  // Export
+
+  /** Downloads the Word report; resolves to the saved file name. */
+  downloadWordReport(options: { from?: string; to?: string; projects?: number[]; drafts?: boolean }): Observable<string> {
+    let params = new HttpParams();
+    if (options.from) params = params.set('from', options.from);
+    if (options.to) params = params.set('to', options.to);
+    if (options.projects?.length) params = params.set('projects', options.projects.join(','));
+    if (options.drafts) params = params.set('drafts', 'true');
+    return this.download('/api/export/docx', params, 'Work_Report.docx');
+  }
+
+  /** Downloads the full JSON backup; resolves to the saved file name. */
+  downloadBackup(): Observable<string> {
+    return this.download('/api/export/json', new HttpParams(), 'threadline-backup.json');
+  }
+
+  private download(url: string, params: HttpParams, fallbackName: string): Observable<string> {
+    return this.http.get(url, { params, responseType: 'blob', observe: 'response' }).pipe(
+      map((res) => {
+        const header = res.headers.get('Content-Disposition') ?? '';
+        const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(header)?.[1] ?? fallbackName;
+        saveBlob(res.body!, decodeURIComponent(name));
+        return decodeURIComponent(name);
+      }),
+      // Error bodies arrive as Blobs here; turn them back into { error } JSON.
+      catchError((err: unknown) => {
+        if (err instanceof HttpErrorResponse && err.error instanceof Blob) {
+          return from(err.error.text()).pipe(
+            mergeMap((text) => {
+              let body: unknown = null;
+              try {
+                body = JSON.parse(text);
+              } catch {
+                // not JSON; keep null
+              }
+              return throwError(
+                () => new HttpErrorResponse({ error: body, status: err.status, statusText: err.statusText, url: err.url ?? undefined }),
+              );
+            }),
+          );
+        }
+        return throwError(() => err);
+      }),
+    );
+  }
+}
+
+/** Hands a downloaded file to the browser's save flow. */
+function saveBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** The server's { "error": "..." } message, or a plain fallback. */

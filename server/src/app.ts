@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { entriesRouter } from './routes/entries.js';
+import { exportRouter } from './routes/export.js';
 import { importRouter } from './routes/import.js';
 import { projectsRouter } from './routes/projects.js';
 
@@ -22,6 +23,7 @@ export function createApp() {
   app.use('/api/projects', projectsRouter);
   app.use('/api/entries', entriesRouter);
   app.use('/api/import', importRouter);
+  app.use('/api/export', exportRouter);
 
   app.use('/api', notFound);
   app.use(errorHandler);
