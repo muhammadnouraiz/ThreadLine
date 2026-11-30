@@ -1,5 +1,7 @@
 import express from 'express';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { entriesRouter } from './routes/entries.js';
+import { projectsRouter } from './routes/projects.js';
 
 /**
  * Builds the Express app without starting it, so the same app can run
@@ -14,6 +16,9 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  app.use('/api/projects', projectsRouter);
+  app.use('/api/entries', entriesRouter);
 
   app.use('/api', notFound);
   app.use(errorHandler);

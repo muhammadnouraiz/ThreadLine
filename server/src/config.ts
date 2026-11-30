@@ -10,4 +10,6 @@ loadEnv({ path: resolve(here, '../../.env'), quiet: true });
 export const env = {
   port: Number(process.env.PORT ?? 3000),
   nodeEnv: process.env.NODE_ENV ?? 'development',
+  /** Pooled connection used by the running app. */
+  databaseUrl: process.env.DATABASE_URL,
 };

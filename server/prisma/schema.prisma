@@ -1,0 +1,91 @@
+// Threadline database schema.
+// Connection URLs live in prisma.config.ts (CLI) and src/lib/prisma.ts (app).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EntryStatus {
+  DRAFT
+  APPROVED
+}
+
+enum EntrySource {
+  MANUAL
+  CLAUDE_CODE
+  ANTIGRAVITY
+  IMPORT
+}
+
+model Project {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  color       String       @default("#6366f1")
+  summary     String?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  folderRules FolderRule[]
+  entries     Entry[]
+}
+
+/// Maps a folder to a project: a path containing `keyword` belongs to the project.
+/// Keywords are stored lowercase with forward slashes.
+model FolderRule {
+  id        Int     @id @default(autoincrement())
+  projectId Int
+  keyword   String  @unique
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+/// One project on one day.
+model Entry {
+  id            Int          @id @default(autoincrement())
+  date          DateTime     @db.Date
+  projectId     Int?
+  status        EntryStatus  @default(DRAFT)
+  source        EntrySource  @default(MANUAL)
+  folder        String?
+  branch        String?
+  importBatchId Int?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  // Restrict: a project that still has entries cannot be deleted.
+  project       Project?     @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  // Cascade: deleting an import batch removes its entries (Undo import).
+  importBatch   ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  tasks         Task[]
+
+  @@index([date])
+  @@index([projectId, date])
+  @@index([status, date])
+  @@index([importBatchId])
+}
+
+/// A bullet point of an entry, printed in `order`.
+model Task {
+  id      Int    @id @default(autoincrement())
+  entryId Int
+  text    String
+  order   Int
+  entry   Entry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([entryId, order])
+}
+
+/// One import run, kept so it can be undone.
+model ImportBatch {
+  id           Int      @id @default(autoincrement())
+  fileName     String
+  createdCount Int      @default(0)
+  skippedCount Int      @default(0)
+  uploadedAt   DateTime @default(now())
+  entries      Entry[]
+}
