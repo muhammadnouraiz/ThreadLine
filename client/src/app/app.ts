@@ -1,24 +1,17 @@
-import { Component, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-
-type HealthState = 'checking' | 'ok' | 'down';
+import { Header } from './layout/header/header';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
+  imports: [RouterOutlet, Header],
+  template: `
+    <div class="min-h-screen bg-gray-50 text-gray-900">
+      <app-header />
+      <main class="mx-auto max-w-5xl px-4 py-8">
+        <router-outlet />
+      </main>
+    </div>
+  `,
 })
-export class App {
-  private readonly http = inject(HttpClient);
-
-  protected readonly health = signal<HealthState>('checking');
-
-  constructor() {
-    // Phase 0 check: the browser reaches the API through the dev proxy.
-    this.http.get<{ status: string }>('/api/health').subscribe({
-      next: (res) => this.health.set(res.status === 'ok' ? 'ok' : 'down'),
-      error: () => this.health.set('down'),
-    });
-  }
-}
+export class App {}
