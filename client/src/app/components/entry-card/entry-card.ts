@@ -71,7 +71,15 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
 
         <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-700">
           @for (task of entry().tasks; track task.id) {
-            <li>{{ task.text }}</li>
+            <li>
+              @for (part of highlightParts(task.text); track $index) {
+                @if (part.match) {
+                  <mark class="rounded-sm bg-yellow-200 px-0.5 text-gray-900">{{ part.text }}</mark>
+                } @else {
+                  {{ part.text }}
+                }
+              }
+            </li>
           }
         </ul>
       } @else {
@@ -121,6 +129,8 @@ export class EntryCard {
   readonly projects = input<Project[]>([]);
   /** Inbox mode: shows Approve and a quick project picker for drafts. */
   readonly approvable = input(false);
+  /** Search text to highlight in the bullets (case-insensitive). */
+  readonly highlight = input('');
   readonly changed = output<Entry>();
   readonly deleted = output<number>();
 
@@ -147,6 +157,17 @@ export class EntryCard {
     projectId: new FormControl<number | null>(null),
     tasks: new FormControl('', { nonNullable: true }),
   });
+
+  /** Splits a bullet into plain and matching parts, so matches render as <mark> without innerHTML. */
+  protected highlightParts(text: string): { text: string; match: boolean }[] {
+    const term = this.highlight().trim();
+    if (!term) return [{ text, match: false }];
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return text
+      .split(new RegExp(`(${escaped})`, 'gi'))
+      .filter((part) => part.length > 0)
+      .map((part) => ({ text: part, match: part.toLowerCase() === term.toLowerCase() }));
+  }
 
   protected startEdit(): void {
     const e = this.entry();
