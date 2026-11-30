@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { DraftCountService } from '../../services/draft-count.service';
 
 /** Shared header: name, page links, Import / Export buttons. */
 @Component({
@@ -16,9 +17,12 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
               [routerLink]="link.path"
               routerLinkActive="bg-indigo-50 text-indigo-700"
               [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-              class="rounded-md px-3 py-1.5 font-medium text-gray-600 hover:text-gray-900"
-              >{{ link.label }}</a
-            >
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium text-gray-600 hover:text-gray-900"
+              >{{ link.label }}
+              @if (link.path === '/inbox' && drafts.count() > 0) {
+                <span class="rounded-full bg-indigo-600 px-1.5 py-px text-xs font-semibold leading-4 text-white">{{ drafts.count() }}</span>
+              }
+            </a>
           }
         </nav>
 
@@ -31,6 +35,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   `,
 })
 export class Header {
+  protected readonly drafts = inject(DraftCountService);
+
   protected readonly links = [
     { path: '/', label: 'Today' },
     { path: '/inbox', label: 'Inbox' },

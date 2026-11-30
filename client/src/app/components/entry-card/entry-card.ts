@@ -4,6 +4,7 @@ import { entryDayLabel, formatDay } from '../../core/dates';
 import { Entry, Project } from '../../core/models';
 import { linesToTasks, tasksToLines } from '../../core/tasks';
 import { ApiService, errorMessage } from '../../services/api.service';
+import { DraftCountService } from '../../services/draft-count.service';
 import { ProjectBadge } from '../project-badge/project-badge';
 import { TaskEditor } from '../task-editor/task-editor';
 
@@ -34,12 +35,39 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
             <span class="text-xs text-gray-400">{{ sourceLabel() }}</span>
           }
           <span class="ml-auto flex gap-1">
+            @if (approvable() && entry().status === 'DRAFT') {
+              <button
+                type="button"
+                class="btn-primary px-2.5 py-1 text-xs"
+                [disabled]="busy() || !entry().project"
+                [title]="entry().project ? 'Approve this entry' : 'Pick a project first'"
+                (click)="approve()"
+              >
+                Approve
+              </button>
+            }
             <button type="button" class="btn-ghost" (click)="startEdit()">Edit</button>
             <button type="button" class="btn-ghost text-red-600 hover:bg-red-50" [disabled]="busy()" (click)="remove()">
               Delete
             </button>
           </span>
         </header>
+
+        @if (entry().status === 'DRAFT' && (entry().folder || entry().branch)) {
+          <p class="mt-1 font-mono text-xs text-gray-400">{{ whereLabel() }}</p>
+        }
+
+        @if (approvable() && !entry().project) {
+          <label class="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            No folder rule matched. Which project is this?
+            <select class="input py-1" [disabled]="busy()" (change)="pickProject($event)">
+              <option value="" selected disabled>Choose a project</option>
+              @for (p of projectOptions(); track p.id) {
+                <option [value]="p.id">{{ p.name }}</option>
+              }
+            </select>
+          </label>
+        }
 
         <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-700">
           @for (task of entry().tasks; track task.id) {
@@ -87,9 +115,12 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
 })
 export class EntryCard {
   private readonly api = inject(ApiService);
+  private readonly drafts = inject(DraftCountService);
 
   readonly entry = input.required<Entry>();
   readonly projects = input<Project[]>([]);
+  /** Inbox mode: shows Approve and a quick project picker for drafts. */
+  readonly approvable = input(false);
   readonly changed = output<Entry>();
   readonly deleted = output<number>();
 
@@ -100,6 +131,10 @@ export class EntryCard {
 
   protected readonly dayLabel = computed(() => entryDayLabel(this.entry().date, this.entry().endDate));
   protected readonly sourceLabel = computed(() => SOURCE_LABELS[this.entry().source]);
+  /** "d:/work/hive-learning · dev" for drafts sent by Claude Code. */
+  protected readonly whereLabel = computed(() =>
+    [this.entry().folder, this.entry().branch].filter(Boolean).join(' · '),
+  );
 
   /** Active projects, plus the entry's own project even if it was made inactive. */
   protected readonly projectOptions = computed(() => {
@@ -147,6 +182,39 @@ export class EntryCard {
     });
   }
 
+  protected approve(): void {
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.approveEntry(this.entry().id).subscribe({
+      next: (updated) => {
+        this.busy.set(false);
+        this.drafts.refresh();
+        this.changed.emit(updated);
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(errorMessage(err));
+      },
+    });
+  }
+
+  protected pickProject(event: Event): void {
+    const projectId = Number((event.target as HTMLSelectElement).value);
+    if (!projectId) return;
+    this.busy.set(true);
+    this.error.set(null);
+    this.api.updateEntry(this.entry().id, { projectId }).subscribe({
+      next: (updated) => {
+        this.busy.set(false);
+        this.changed.emit(updated);
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.error.set(errorMessage(err));
+      },
+    });
+  }
+
   protected remove(): void {
     const e = this.entry();
     const what = `${formatDay(e.date)}${e.project ? ` · ${e.project.name}` : ''}`;
@@ -154,7 +222,10 @@ export class EntryCard {
 
     this.busy.set(true);
     this.api.deleteEntry(e.id).subscribe({
-      next: () => this.deleted.emit(e.id),
+      next: () => {
+        if (e.status === 'DRAFT') this.drafts.refresh();
+        this.deleted.emit(e.id);
+      },
       error: (err) => {
         this.busy.set(false);
         this.error.set(errorMessage(err));

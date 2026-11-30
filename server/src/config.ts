@@ -14,4 +14,6 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL,
   /** Name printed on the Word report and used in its file name. */
   reportAuthor: process.env.REPORT_AUTHOR?.trim() || 'Nouraiz',
+  /** Bearer token Claude Code's /worklog sends to POST /api/inbox. */
+  inboxToken: process.env.THREADLINE_TOKEN?.trim() || undefined,
 };
