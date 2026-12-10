@@ -76,12 +76,9 @@ function monthRange(day: string): { from: string; to: string } {
           </div>
         </fieldset>
 
-        <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" [(ngModel)]="includeDrafts" /> Include drafts (only those with a project)
-        </label>
       } @else {
         <p class="text-sm text-gray-600">
-          The backup holds every project, folder rule, entry and task, drafts included. Import it on the Import page to restore.
+          The backup holds every project, folder rule, entry and task. Import it on the Import page to restore.
         </p>
       }
 
@@ -112,7 +109,6 @@ export class ExportPage implements OnInit {
   protected readonly range = signal<RangeKind>('month');
   protected readonly customFrom = signal(monthRange(today()).from);
   protected readonly customTo = signal(today());
-  protected readonly includeDrafts = signal(false);
   protected readonly projects = signal<Project[]>([]);
   /** Empty set means "all projects". */
   protected readonly selected = signal<Set<number>>(new Set());
@@ -175,7 +171,7 @@ export class ExportPage implements OnInit {
     this.busy.set(true);
     const request =
       this.format() === 'docx'
-        ? this.api.downloadWordReport({ from, to, projects: [...this.selected()], drafts: this.includeDrafts() })
+        ? this.api.downloadWordReport({ from, to, projects: [...this.selected()] })
         : this.api.downloadBackup();
 
     request.subscribe({

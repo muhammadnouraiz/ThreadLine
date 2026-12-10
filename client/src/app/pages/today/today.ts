@@ -37,11 +37,6 @@ function saveLastProject(id: number): void {
         <h1 class="text-2xl font-semibold">Today</h1>
         <p class="text-sm text-gray-500">{{ todayLabel }}</p>
       </div>
-      @if (draftCount() > 0) {
-        <a routerLink="/inbox" class="text-sm font-medium text-indigo-600 hover:underline">
-          {{ draftCount() }} {{ draftCount() === 1 ? 'draft' : 'drafts' }} waiting in the Inbox →
-        </a>
-      }
     </div>
 
     @if (loadError()) {
@@ -109,7 +104,6 @@ export class TodayPage implements OnInit {
 
   protected readonly projects = signal<Project[]>([]);
   protected readonly entries = signal<Entry[]>([]);
-  protected readonly draftCount = signal(0);
   protected readonly loaded = signal(false);
   protected readonly loadError = signal<string | null>(null);
   protected readonly saving = signal(false);
@@ -128,12 +122,10 @@ export class TodayPage implements OnInit {
     forkJoin({
       projects: this.api.listProjects(),
       entries: this.api.listEntries({ from: this.day, to: this.day }),
-      drafts: this.api.listEntries({ status: 'DRAFT' }),
     }).subscribe({
-      next: ({ projects, entries, drafts }) => {
+      next: ({ projects, entries }) => {
         this.projects.set(projects);
         this.entries.set(entries);
-        this.draftCount.set(drafts.length);
         this.loaded.set(true);
 
         // Preselect the last project used, if it is still active.

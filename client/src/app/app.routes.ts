@@ -14,7 +14,6 @@ export const routes: Routes = [
     canActivateChild: [authGuard],
     children: [
       { path: '', title: 'Today · Threadline', loadComponent: () => import('./pages/today/today').then((m) => m.TodayPage) },
-      { path: 'inbox', title: 'Inbox · Threadline', loadComponent: () => import('./pages/inbox/inbox').then((m) => m.InboxPage) },
       { path: 'log', title: 'Log · Threadline', loadComponent: () => import('./pages/log/log').then((m) => m.LogPage) },
       {
         path: 'projects',

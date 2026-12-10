@@ -28,10 +28,6 @@ const PALETTE = ['#4f46e5', '#0891b2', '#16a34a', '#d97706', '#dc2626', '#9333ea
             Name
             <input type="text" formControlName="name" class="input mt-1" placeholder="Hive Learning" maxlength="100" />
           </label>
-          <label class="flex flex-col text-xs text-gray-600">
-            Color
-            <input type="color" formControlName="color" class="mt-1 h-9 w-16 cursor-pointer rounded-md border border-gray-300 bg-white p-1" />
-          </label>
           @if (editing()) {
             <label class="flex items-center gap-2 pb-2 text-sm text-gray-700">
               <input type="checkbox" formControlName="isActive" class="h-4 w-4 rounded border-gray-300" />
@@ -160,16 +156,16 @@ export class ProjectsPage implements OnInit {
     const name = v.name.trim();
     if (!name) return this.formError.set('Give the project a name.');
 
+    const current = this.editing();
     const input: ProjectInput = {
       name,
-      color: v.color,
+      ...(current ? {} : { color: v.color }),
       summary: v.summary.trim() || null,
       folderRules: v.folderRules
         .split(/\r?\n/)
         .map((k) => k.trim())
         .filter(Boolean),
     };
-    const current = this.editing();
     if (current) input.isActive = v.isActive;
 
     this.saving.set(true);
