@@ -48,7 +48,7 @@ function saveLastProject(id: number): void {
 
       @if (loaded() && activeProjects().length === 0) {
         <p class="text-[13px] text-slate-600">
-          Add a project first on the <a routerLink="/projects" class="font-medium text-blue-600 hover:underline">Projects</a> page.
+          Add a project first on the <a routerLink="/projects" class="font-medium text-violet-600 hover:underline">Projects</a> page.
         </p>
       } @else {
         <form [formGroup]="form" (ngSubmit)="add()" class="space-y-3">
@@ -84,7 +84,19 @@ function saveLastProject(id: number): void {
 
     <h2 class="mb-3 text-[13px] font-semibold text-slate-700">Logged today</h2>
     @if (!loaded()) {
-      <p class="text-[13px] text-slate-500">Loading…</p>
+      <div class="space-y-3" aria-busy="true" aria-label="Loading">
+        @for (i of [1, 2]; track i) {
+          <div class="card space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="skeleton h-5 w-24"></div>
+              <div class="skeleton h-4 w-16"></div>
+            </div>
+            <div class="skeleton h-3.5 w-11/12"></div>
+            <div class="skeleton h-3.5 w-4/5"></div>
+            <div class="skeleton h-3.5 w-2/3"></div>
+          </div>
+        }
+      </div>
     } @else if (entries().length === 0) {
       <p class="text-[13px] text-slate-500">Nothing logged for today yet.</p>
     } @else {

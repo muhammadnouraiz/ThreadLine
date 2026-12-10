@@ -70,6 +70,11 @@ function monthRange(day: string): { from: string; to: string } {
             <input type="checkbox" [checked]="selected().size === 0" (change)="selectAll()" /> All projects
           </label>
           <div class="flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
+            @if (!projectsLoaded()) {
+              @for (i of [1, 2, 3, 4]; track i) {
+                <div class="skeleton h-4 w-28"></div>
+              }
+            }
             @for (p of projects(); track p.id) {
               <label class="flex items-center gap-2">
                 <input type="checkbox" [checked]="selected().has(p.id)" (change)="toggle(p.id)" />
@@ -114,6 +119,7 @@ export class ExportPage implements OnInit {
   protected readonly customFrom = signal(monthRange(today()).from);
   protected readonly customTo = signal(today());
   protected readonly projects = signal<Project[]>([]);
+  protected readonly projectsLoaded = signal(false);
   /** Empty set means "all projects". */
   protected readonly selected = signal<Set<number>>(new Set());
   protected readonly busy = signal(false);
@@ -144,8 +150,14 @@ export class ExportPage implements OnInit {
 
   ngOnInit(): void {
     this.api.listProjects().subscribe({
-      next: (projects) => this.projects.set(projects),
-      error: (err) => this.error.set(errorMessage(err)),
+      next: (projects) => {
+        this.projects.set(projects);
+        this.projectsLoaded.set(true);
+      },
+      error: (err) => {
+        this.error.set(errorMessage(err));
+        this.projectsLoaded.set(true);
+      },
     });
   }
 

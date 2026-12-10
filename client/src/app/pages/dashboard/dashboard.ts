@@ -37,7 +37,7 @@ interface Slice {
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select
-            class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-sm focus:border-blue-500 focus:outline-none"
+            class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-sm focus:border-violet-500 focus:outline-none"
             [value]="projectFilter()"
             (change)="projectFilter.set($any($event.target).value)"
             aria-label="Project"
@@ -54,12 +54,36 @@ interface Slice {
       @if (loadError()) {
         <p class="card text-[13px] text-red-600">{{ loadError() }}</p>
       } @else if (!loaded()) {
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          @for (i of [1, 2, 3, 4]; track i) {
-            <div class="h-28 animate-pulse rounded-xl border border-slate-200 bg-white"></div>
-          }
+        <div class="space-y-3" aria-busy="true" aria-label="Loading">
+          <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <div class="tile space-y-2.5">
+                <div class="flex justify-between"><div class="skeleton h-3.5 w-24"></div><div class="skeleton h-7 w-7"></div></div>
+                <div class="skeleton h-6 w-14"></div>
+                <div class="skeleton h-3 w-32"></div>
+              </div>
+            }
+          </div>
+          <div class="grid gap-3 lg:grid-cols-3">
+            <div class="panel p-[18px] lg:col-span-2">
+              <div class="skeleton mb-6 h-4 w-32"></div>
+              <div class="flex h-48 items-end gap-2">
+                @for (h of [45, 60, 35, 70, 85, 55, 90, 40, 30, 50, 65, 45]; track $index) {
+                  <div class="skeleton flex-1 rounded-t-md rounded-b-none" [style.height.%]="h"></div>
+                }
+              </div>
+            </div>
+            <div class="panel flex flex-col items-center gap-5 p-[18px]">
+              <div class="skeleton h-4 w-32 self-start"></div>
+              <div class="skeleton h-40 w-40 rounded-full"></div>
+              <div class="skeleton h-3.5 w-full"></div>
+            </div>
+          </div>
+          <div class="panel p-[18px]">
+            <div class="skeleton mb-4 h-4 w-24"></div>
+            <div class="skeleton h-32 w-full"></div>
+          </div>
         </div>
-        <div class="h-72 animate-pulse rounded-xl border border-slate-200 bg-white"></div>
       } @else {
         <!-- KPI tiles -->
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -102,7 +126,7 @@ interface Slice {
                     [appGrow]="i"
                     [vertical]="true"
                     class="w-full max-w-9 rounded-t-md transition-colors"
-                    [class]="w.current ? 'bg-blue-600' : 'bg-blue-200 group-hover:bg-blue-400'"
+                    [class]="w.current ? 'bg-violet-600' : 'bg-violet-200 group-hover:bg-violet-400'"
                     [style.height.%]="w.height"
                   ></div>
                 </div>
@@ -123,7 +147,7 @@ interface Slice {
             <div class="flex flex-col items-center gap-[18px] p-[18px]">
               <div class="relative h-40 w-40 animate-[spin-in_1s_cubic-bezier(.22,1,.36,1)]">
                 <svg viewBox="0 0 42 42" class="h-full w-full -rotate-90">
-                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="#f1f5f9" stroke-width="5" />
+                  <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--color-slate-100)" stroke-width="5" />
                   @for (s of slices(); track s.name) {
                     <circle
                       cx="21"
@@ -237,7 +261,7 @@ interface Slice {
                 </li>
               } @empty {
                 <li class="px-[18px] py-8 text-center text-[13px] text-slate-400">
-                  No work logged yet. <a routerLink="/today" class="font-medium text-blue-600 hover:underline">Log your first day</a>.
+                  No work logged yet. <a routerLink="/today" class="font-medium text-violet-600 hover:underline">Log your first day</a>.
                 </li>
               }
             </ul>
@@ -336,7 +360,7 @@ export class DashboardPage implements OnInit {
         value: thisWeek.reduce((n, e) => n + e.tasks.length, 0),
         hint: `${thisWeek.length} ${thisWeek.length === 1 ? 'entry' : 'entries'} since Monday`,
         icon: 'M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9',
-        tint: 'bg-blue-50 text-blue-600',
+        tint: 'bg-violet-50 text-violet-600',
       },
       {
         label: 'Days logged',
@@ -486,10 +510,10 @@ export class DashboardPage implements OnInit {
 
   protected levelClass(count: number): string {
     if (count === 0) return 'bg-slate-100';
-    if (count <= 2) return 'bg-blue-200';
-    if (count <= 4) return 'bg-blue-400';
-    if (count <= 6) return 'bg-blue-600';
-    return 'bg-blue-800';
+    if (count <= 2) return 'bg-violet-200';
+    if (count <= 4) return 'bg-violet-400';
+    if (count <= 6) return 'bg-violet-600';
+    return 'bg-violet-800';
   }
 
   protected shortWeekday(day: string): string {

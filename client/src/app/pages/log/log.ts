@@ -68,7 +68,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
           <button type="button" class="btn-ghost" (click)="quickRange('week')">This week</button>
           <button type="button" class="btn-ghost" (click)="quickRange('month')">This month</button>
           @if (filtered()) {
-            <button type="button" class="btn-ghost text-blue-600" (click)="clearAll()">Clear filters</button>
+            <button type="button" class="btn-ghost text-violet-600" (click)="clearAll()">Clear filters</button>
           }
         </div>
       </div>
@@ -79,7 +79,20 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
     }
 
     @if (!loaded()) {
-      <p class="text-[13px] text-slate-500">Loading…</p>
+      <div class="skeleton mb-3 h-4 w-40"></div>
+      <div class="space-y-3" aria-busy="true" aria-label="Loading">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="card space-y-3">
+            <div class="flex items-center gap-2">
+              <div class="skeleton h-5 w-24"></div>
+              <div class="skeleton h-4 w-16"></div>
+            </div>
+            <div class="skeleton h-3.5 w-11/12"></div>
+            <div class="skeleton h-3.5 w-4/5"></div>
+            <div class="skeleton h-3.5 w-2/3"></div>
+          </div>
+        }
+      </div>
     } @else if (entries().length === 0 && !error()) {
       <p class="text-[13px] text-slate-500">
         @if (filtered()) {

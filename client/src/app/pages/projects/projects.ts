@@ -73,7 +73,14 @@ import { ApiService, errorMessage } from '../../services/api.service';
     }
 
     @if (!loaded()) {
-      <p class="text-[13px] text-slate-500">Loading…</p>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" aria-busy="true" aria-label="Loading">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="flex flex-col items-center gap-2 px-3 py-4">
+            <div class="skeleton h-12 w-14 rounded-lg"></div>
+            <div class="skeleton h-3.5 w-24"></div>
+          </div>
+        }
+      </div>
     } @else if (projects().length === 0 && !loadError()) {
       <p class="text-[13px] text-slate-500">No projects yet.</p>
     } @else {

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -11,6 +13,45 @@ html {
 body {
   font-size: 13px;
   background: #f3f5f9;
+  color: var(--color-slate-900);
+}
+
+/* Dark theme: <html class="dark">. The light palette is remapped so every page follows without per-element dark: classes. */
+.dark {
+  color-scheme: dark;
+  --color-white: #151923;
+  --color-slate-50: #10131b;
+  --color-slate-100: #1d2230;
+  --color-slate-200: #2a3040;
+  --color-slate-300: #3b4255;
+  --color-slate-400: #6b7385;
+  --color-slate-500: #959cad;
+  --color-slate-600: #b8bfcc;
+  --color-slate-700: #d3d8e1;
+  --color-slate-800: #e5e8ee;
+  --color-slate-900: #f1f3f7;
+  --color-violet-50: #241a3d;
+  --color-violet-100: #2f2152;
+  --color-violet-200: #4c3591;
+  --color-red-50: #3a1a1f;
+  --color-emerald-50: #10302a;
+  --color-orange-50: #3a2414;
+}
+.dark body {
+  background: #0b0e14;
+}
+.dark .text-white,
+.dark .hover\:text-white:hover {
+  color: #fff;
+}
+.dark .bg-slate-900 {
+  background-color: #2a3040;
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
 }
 
 @keyframes spin-in {
@@ -35,7 +76,7 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-[7px] text-[13px] font-medium text-white shadow-sm shadow-blue-600/20 transition-all duration-200 hover:-translate-y-px hover:bg-blue-700 hover:shadow-md hover:shadow-blue-600/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+    @apply inline-flex items-center justify-center rounded-lg bg-violet-600 px-3.5 py-[7px] text-[13px] font-medium text-white shadow-sm shadow-violet-600/20 transition-all duration-200 hover:-translate-y-px hover:bg-violet-700 hover:shadow-md hover:shadow-violet-600/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
   }
 
   .btn-secondary {
@@ -47,7 +88,23 @@ body {
   }
 
   .input {
-    @apply rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 transition outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-50;
+    @apply rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 transition outline-none focus:border-violet-400 focus:ring-4 focus:ring-violet-100 disabled:bg-slate-50;
+  }
+
+  /* Placeholder block shown while data loads. */
+  .skeleton {
+    @apply relative overflow-hidden rounded-md bg-slate-100;
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+  .dark .skeleton::after {
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent);
   }
 
   .card {
@@ -75,6 +132,6 @@ body {
   }
 
   .panel-link {
-    @apply text-[12.5px] font-medium text-blue-600 hover:text-blue-700 hover:underline;
+    @apply text-[12.5px] font-medium text-violet-600 hover:text-violet-700 hover:underline;
   }
 }

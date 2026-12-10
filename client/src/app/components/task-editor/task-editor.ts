@@ -12,7 +12,7 @@ import { linesToTasks } from '../../core/tasks';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TaskEditor), multi: true }],
   template: `
     <textarea
-      class="w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] leading-6 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50"
+      class="w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] leading-6 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500 disabled:bg-slate-50"
       [rows]="rows()"
       [placeholder]="placeholder()"
       [value]="text()"

@@ -23,7 +23,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
           #fileInput
           type="file"
           accept=".docx,.json"
-          class="text-[13px] file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-[13px] file:font-medium file:text-blue-700 hover:file:bg-blue-100"
+          class="text-[13px] file:mr-3 file:rounded-md file:border-0 file:bg-violet-50 file:px-3 file:py-1.5 file:text-[13px] file:font-medium file:text-violet-700 hover:file:bg-violet-100"
           (change)="onFile(fileInput)"
         />
         @if (reading()) {
@@ -72,7 +72,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
                 {{ project.name }}
                 <span class="text-slate-500">· {{ project.entryCount }} {{ project.entryCount === 1 ? 'entry' : 'entries' }}</span>
                 @if (project.isNew) {
-                  <span class="ml-1 rounded bg-blue-50 px-1.5 py-0.5 text-xs text-blue-700">new project</span>
+                  <span class="ml-1 rounded bg-violet-50 px-1.5 py-0.5 text-xs text-violet-700">new project</span>
                 }
                 @if (project.summary) {
                   <span class="ml-1 text-xs text-slate-400">has summary</span>

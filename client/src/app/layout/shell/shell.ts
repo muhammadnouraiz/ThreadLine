@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { enterPage } from '../../core/motion';
+import { ApiService } from '../../services/api.service';
 
 interface NavItem {
   path: string;
@@ -36,7 +37,8 @@ const ICONS = {
         [class.-translate-x-full]="!menuOpen()"
       >
         <a routerLink="/" class="flex items-center gap-2.5 border-b border-slate-200 px-5 py-4" (click)="menuOpen.set(false)">
-          <img src="logo.svg" alt="Threadline" class="h-9 w-auto" />
+          <img src="logo.svg" alt="Threadline" class="h-9 w-auto dark:hidden" />
+          <img src="logo-dark.svg" alt="Threadline" class="hidden h-9 w-auto dark:block" />
         </a>
 
         <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
@@ -46,7 +48,7 @@ const ICONS = {
               @for (item of group.items; track item.path) {
                 <a
                   [routerLink]="item.path"
-                  routerLinkActive="!bg-blue-50 !text-blue-700 [&_svg]:!text-blue-600"
+                  routerLinkActive="!bg-violet-50 !text-violet-700 [&_svg]:!text-violet-600"
                   [routerLinkActiveOptions]="{ exact: item.path === '/' }"
                   (click)="menuOpen.set(false)"
                   class="group flex items-center gap-3 rounded-lg px-3 py-[7px] text-[13px] font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900"
@@ -70,7 +72,7 @@ const ICONS = {
         </nav>
 
         <div class="flex items-center gap-3 border-t border-slate-200 px-4 py-3">
-          <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-600 text-xs font-semibold text-white">NO</span>
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-violet-600 text-xs font-semibold text-white">NO</span>
           <span class="min-w-0 flex-1">
             <span class="block truncate text-[13px] font-semibold">Nouraiz</span>
             <span class="block text-xs text-slate-400">Signed in</span>
@@ -101,11 +103,24 @@ const ICONS = {
                 #q
                 type="search"
                 placeholder="Search your work…"
-                class="w-full rounded-lg border border-slate-200 bg-slate-50 py-[7px] pl-9 pr-3 text-[13px] outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                class="w-full rounded-lg border border-slate-200 bg-slate-50 py-[7px] pl-9 pr-3 text-[13px] outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100"
               />
             </form>
 
             <div class="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                class="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                [title]="dark() ? 'Switch to light theme' : 'Switch to dark theme'"
+                [attr.aria-label]="dark() ? 'Switch to light theme' : 'Switch to dark theme'"
+                (click)="toggleTheme()"
+              >
+                @if (dark()) {
+                  <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+                }
+              </button>
               <a routerLink="/today" class="btn-primary hidden sm:inline-flex">
                 <svg viewBox="0 0 24 24" class="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
                 Log work
@@ -130,6 +145,7 @@ export class Shell {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
+  private readonly api = inject(ApiService);
   private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
 
   protected readonly menuOpen = signal(false);
@@ -153,12 +169,26 @@ export class Shell {
       setTimeout(() => this.pageTitle.set(this.title.getTitle().split(' · ')[0] || 'Dashboard'));
       enterPage(this.page().nativeElement);
     });
+    // Warm the cache with the lists most pages need, so the first page and the next ones open fast.
+    const ignore = { error: () => undefined };
+    this.api.listProjects().subscribe(ignore);
+    this.api.listEntries({ status: 'APPROVED' }).subscribe(ignore);
   }
 
   protected search(event: Event, text: string): void {
     event.preventDefault();
     const q = text.trim();
     this.router.navigate(['/log'], { queryParams: q ? { q } : {} });
+  }
+
+  /** Dark theme on/off; the choice is kept in localStorage (index.html applies it before the app loads). */
+  protected readonly dark = signal(document.documentElement.classList.contains('dark'));
+
+  protected toggleTheme(): void {
+    const on = !this.dark();
+    this.dark.set(on);
+    document.documentElement.classList.toggle('dark', on);
+    localStorage.setItem('theme', on ? 'dark' : 'light');
   }
 
   protected logout(): void {
