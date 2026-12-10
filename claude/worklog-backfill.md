@@ -1,7 +1,7 @@
 ---
 description: Send past days of work in this project (from git history) to the Threadline inbox, one draft per day
 argument-hint: "[from date, e.g. 2026-12-01] [to date, optional, defaults to yesterday]"
-allowed-tools: Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), Bash(git config:*), Bash(curl:*)
+allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), Bash(git config:*), Bash(curl:*)
 ---
 
 # /worklog-backfill: send past days of work to Threadline
@@ -17,6 +17,8 @@ allowed-tools: Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), B
 - Arguments from the user: $ARGUMENTS
 
 ## What to do
+
+0. **Ask which project**, exactly as /worklog does: fetch `GET ${THREADLINE_URL:-http://localhost:3000}/api/inbox/projects?folder=<folder>` with `Authorization: Bearer $THREADLINE_TOKEN` (never print the token), then use AskUserQuestion to offer the saved projects (the `matched` one first, marked " (Recommended)") plus a "New project" option. For a new name, create it with `POST .../api/inbox/projects` and body `{"name": "<name>"}`. Keep the project's `id`.
 
 1. **Pick the date range.**
    - If the user gave a start date (any format, e.g. `2026-12-01`, `1 Dec`, `last week`), start there. If not, start 7 days before today.
@@ -42,6 +44,7 @@ allowed-tools: Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), B
      "date": "<that day, YYYY-MM-DD>",
      "folder": "<folder from above>",
      "branch": "<branch from above, or null>",
+     "projectId": <id chosen in step 0>,
      "tasks": ["<bullet 1>", "<bullet 2>"]
    }
    JSON

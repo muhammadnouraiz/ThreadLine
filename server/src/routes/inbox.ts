@@ -4,6 +4,7 @@ import { dayToDate } from '../lib/dates.js';
 import { normalizePath } from '../lib/folders.js';
 import { prisma } from '../lib/prisma.js';
 import { isoDay, taskList } from '../lib/validation.js';
+import { HttpError } from '../middleware/errorHandler.js';
 import { matchFolder } from '../services/folder-match.js';
 
 export const inboxRouter = Router();
@@ -16,6 +17,42 @@ const inboxBody = z.object({
   folder: z.string().trim().min(1, 'folder is required').max(500),
   branch: z.string().trim().max(200).nullish(),
   tasks: taskList,
+  // Chosen by the user in /worklog; when missing, the folder rules decide.
+  projectId: z.number().int().positive().nullish(),
+});
+
+// Colors handed out in turn to projects created from /worklog.
+const PALETTE = ['#2563eb', '#16a34a', '#db2777', '#ea580c', '#7c3aed', '#0891b2', '#ca8a04', '#dc2626'];
+
+/** Active projects for /worklog to offer, plus the one the folder rules pick (if any). */
+inboxRouter.get('/projects', async (req, res) => {
+  const folder = typeof req.query.folder === 'string' ? req.query.folder : '';
+  const [projects, matched] = await Promise.all([
+    prisma.project.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    folder ? matchFolder(folder) : Promise.resolve(null),
+  ]);
+  res.json({ projects, matched });
+});
+
+const newProject = z.object({ name: z.string().trim().min(1, 'Name is required').max(100) });
+
+/** Creates a project from /worklog (name only; color picked automatically). Reuses one with the same name. */
+inboxRouter.post('/projects', async (req, res) => {
+  const { name } = newProject.parse(req.body);
+  const existing = await prisma.project.findFirst({
+    where: { name: { equals: name, mode: 'insensitive' } },
+    select: { id: true, name: true },
+  });
+  if (existing) {
+    res.json({ ...existing, created: false });
+    return;
+  }
+  const count = await prisma.project.count();
+  const project = await prisma.project.create({
+    data: { name, color: PALETTE[count % PALETTE.length] },
+    select: { id: true, name: true },
+  });
+  res.status(201).json({ ...project, created: true });
 });
 
 /** Two bullets are the same when they differ only in case, spacing or a final period. */
@@ -33,7 +70,10 @@ inboxRouter.post('/', async (req, res) => {
   const source = SOURCES[body.source];
   const folder = normalizePath(body.folder);
   const date = dayToDate(body.date);
-  const project = await matchFolder(folder);
+  const project = body.projectId
+    ? await prisma.project.findUnique({ where: { id: body.projectId }, select: { id: true, name: true } })
+    : await matchFolder(folder);
+  if (body.projectId && !project) throw new HttpError(400, `No project with id ${body.projectId}`);
 
   const result = await prisma.$transaction(async (tx) => {
     // Serialize concurrent /worklog calls for the same draft so they merge.

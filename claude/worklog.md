@@ -1,7 +1,7 @@
 ---
 description: Send today's work in this project to the Threadline inbox as a draft
 argument-hint: "[optional notes, e.g. gave demo to Sir]"
-allowed-tools: Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), Bash(git diff:*), Bash(curl:*)
+allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), Bash(git diff:*), Bash(curl:*)
 ---
 
 # /worklog: send today's work to Threadline
@@ -18,6 +18,32 @@ allowed-tools: Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), B
 - Notes from the user: $ARGUMENTS
 
 ## What to do
+
+0. **Ask which project.** First fetch the saved projects (never print the token):
+
+   ```bash
+   curl -sS --max-time 10 -G "${THREADLINE_URL:-http://localhost:3000}/api/inbox/projects" \
+     -H "Authorization: Bearer $THREADLINE_TOKEN" --data-urlencode "folder=<folder from above>"
+   ```
+
+   The reply is `{"projects":[{"id","name"}...],"matched":{"id","name"}|null}`. If it fails, see the error list in step 3 and stop.
+
+   Then use the AskUserQuestion tool to ask "Which project is this work for?":
+   - List the saved projects as options. Put the `matched` one first with " (Recommended)" after its name. AskUserQuestion allows at most 4 options, so if there are more than 3 projects, show the matched one plus the most likely others, and say in the question that they can type any other project name under "Other".
+   - Always include an option labeled "New project" ("Create a new project; type its name under Other").
+   - If the user picks "New project" without a name, ask once more for the name.
+
+   If the answer is a name that is not in the list (a new project), create it (the color is picked automatically):
+
+   ```bash
+   curl -sS --max-time 10 -X POST "${THREADLINE_URL:-http://localhost:3000}/api/inbox/projects" \
+     -H "Authorization: Bearer $THREADLINE_TOKEN" -H "Content-Type: application/json" \
+     --data-binary @- <<'JSON'
+   {"name": "<project name>"}
+   JSON
+   ```
+
+   Keep the chosen project's `id` for step 2. Match typed names to the list ignoring case.
 
 1. **Write 3 to 8 bullets** describing the work done in this session today, using:
    - this conversation (what was actually built, fixed, tested, researched or decided),
@@ -49,6 +75,7 @@ allowed-tools: Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), B
      "date": "<today's date from above>",
      "folder": "<folder from above>",
      "branch": "<branch from above, or null if not a git repository>",
+     "projectId": <id chosen in step 0>,
      "tasks": ["<bullet 1>", "<bullet 2>"]
    }
    JSON
