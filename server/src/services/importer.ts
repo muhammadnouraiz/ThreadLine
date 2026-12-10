@@ -1,3 +1,4 @@
+import { pickDistinctColor } from '../lib/colors.js';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import { backupFile, type BackupEntry, type BackupProject } from '../lib/backup.js';
@@ -304,7 +305,6 @@ export async function buildPreview(parsed: ParsedImport) {
 // Confirm: save as one ImportBatch
 // ---------------------------------------------------------------------------
 
-const PALETTE = ['#4f46e5', '#0891b2', '#16a34a', '#d97706', '#dc2626', '#9333ea', '#db2777', '#475569'];
 
 export async function saveImport(input: {
   fileName: string;
@@ -322,7 +322,7 @@ export async function saveImport(input: {
       const existing = await tx.project.findMany({ include: { folderRules: true } });
       const byName = new Map(existing.map((p) => [p.name.toLowerCase(), p]));
       const takenKeywords = new Set(existing.flatMap((p) => p.folderRules.map((r) => r.keyword)));
-      let colorIndex = existing.length;
+      const usedColors = existing.map((p) => p.color);
       let projectsCreated = 0;
 
       const wanted = new Map<string, BackupProject>();
@@ -350,13 +350,14 @@ export async function saveImport(input: {
           const created = await tx.project.create({
             data: {
               name: p.name,
-              color: p.color?.toLowerCase() ?? PALETTE[colorIndex++ % PALETTE.length],
+              color: p.color?.toLowerCase() ?? pickDistinctColor(usedColors),
               summary: p.summary || null,
               isActive: p.isActive ?? true,
               folderRules: { create: keywords.map((keyword) => ({ keyword })) },
             },
           });
           idByName.set(key, created.id);
+          usedColors.push(created.color);
           projectsCreated++;
         }
       }

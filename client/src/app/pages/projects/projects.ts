@@ -1,11 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ProjectBadge } from '../../components/project-badge/project-badge';
 import { Project, ProjectInput } from '../../core/models';
 import { ApiService, errorMessage } from '../../services/api.service';
-
-/** Colors offered to new projects in turn, so each starts out distinct. */
-const PALETTE = ['#4f46e5', '#0891b2', '#16a34a', '#d97706', '#dc2626', '#9333ea', '#db2777', '#475569'];
 
 @Component({
   selector: 'app-projects-page',
@@ -108,11 +105,8 @@ export class ProjectsPage implements OnInit {
   protected readonly formError = signal<string | null>(null);
   protected readonly rowError = signal<{ id: number; message: string } | null>(null);
 
-  private readonly nextColor = computed(() => PALETTE[this.projects().length % PALETTE.length]);
-
   protected readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true }),
-    color: new FormControl(PALETTE[0], { nonNullable: true }),
     summary: new FormControl('', { nonNullable: true }),
     isActive: new FormControl(true, { nonNullable: true }),
     folderRules: new FormControl('', { nonNullable: true }),
@@ -137,7 +131,6 @@ export class ProjectsPage implements OnInit {
     this.formError.set(null);
     this.form.setValue({
       name: p.name,
-      color: p.color,
       summary: p.summary ?? '',
       isActive: p.isActive,
       folderRules: p.folderRules.join('\n'),
@@ -148,7 +141,7 @@ export class ProjectsPage implements OnInit {
   protected resetForm(): void {
     this.editing.set(null);
     this.formError.set(null);
-    this.form.reset({ name: '', color: this.nextColor(), summary: '', isActive: true, folderRules: '' });
+    this.form.reset({ name: '', summary: '', isActive: true, folderRules: '' });
   }
 
   protected save(): void {
@@ -159,7 +152,6 @@ export class ProjectsPage implements OnInit {
     const current = this.editing();
     const input: ProjectInput = {
       name,
-      ...(current ? {} : { color: v.color }),
       summary: v.summary.trim() || null,
       folderRules: v.folderRules
         .split(/\r?\n/)

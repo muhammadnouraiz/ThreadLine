@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { nextProjectColor } from '../lib/colors.js';
 import { prisma } from '../lib/prisma.js';
 import { normalizePath } from '../lib/folders.js';
 import { hexColor, idParam } from '../lib/validation.js';
@@ -92,7 +93,7 @@ projectsRouter.post('/', async (req, res) => {
   const project = await prisma.project.create({
     data: {
       name: body.name,
-      color: body.color,
+      color: body.color ?? (await nextProjectColor()),
       summary: body.summary,
       isActive: body.isActive,
       folderRules: { create: (body.folderRules ?? []).map((keyword) => ({ keyword })) },

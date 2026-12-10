@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { dayToDate } from '../lib/dates.js';
+import { nextProjectColor } from '../lib/colors.js';
 import { normalizePath } from '../lib/folders.js';
 import { prisma } from '../lib/prisma.js';
 import { isoDay, taskList } from '../lib/validation.js';
@@ -21,8 +22,6 @@ const inboxBody = z.object({
   projectId: z.number().int().positive().nullish(),
 });
 
-// Colors handed out in turn to projects created from /worklog.
-const PALETTE = ['#2563eb', '#16a34a', '#db2777', '#ea580c', '#7c3aed', '#0891b2', '#ca8a04', '#dc2626'];
 
 /** Active projects for /worklog to offer, plus the one the folder rules pick (if any). */
 inboxRouter.get('/projects', async (req, res) => {
@@ -47,9 +46,8 @@ inboxRouter.post('/projects', async (req, res) => {
     res.json({ ...existing, created: false });
     return;
   }
-  const count = await prisma.project.count();
   const project = await prisma.project.create({
-    data: { name, color: PALETTE[count % PALETTE.length] },
+    data: { name, color: await nextProjectColor() },
     select: { id: true, name: true },
   });
   res.status(201).json({ ...project, created: true });
