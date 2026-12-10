@@ -34,30 +34,30 @@ function saveLastProject(id: number): void {
   template: `
     <div class="mb-6 flex flex-wrap items-baseline justify-between gap-2">
       <div>
-        <h1 class="text-2xl font-semibold">Today</h1>
-        <p class="text-sm text-gray-500">{{ todayLabel }}</p>
+        <h1 class="text-[22px] font-semibold tracking-tight">Today</h1>
+        <p class="text-[13px] text-slate-500">{{ todayLabel }}</p>
       </div>
     </div>
 
     @if (loadError()) {
-      <p class="card mb-6 text-sm text-red-600">{{ loadError() }}</p>
+      <p class="card mb-6 text-[13px] text-red-600">{{ loadError() }}</p>
     }
 
     <section class="card mb-8">
-      <h2 class="mb-3 text-sm font-semibold text-gray-700">Add work</h2>
+      <h2 class="mb-3 text-[13px] font-semibold text-slate-700">Add work</h2>
 
       @if (loaded() && activeProjects().length === 0) {
-        <p class="text-sm text-gray-600">
-          Add a project first on the <a routerLink="/projects" class="font-medium text-indigo-600 hover:underline">Projects</a> page.
+        <p class="text-[13px] text-slate-600">
+          Add a project first on the <a routerLink="/projects" class="font-medium text-blue-600 hover:underline">Projects</a> page.
         </p>
       } @else {
         <form [formGroup]="form" (ngSubmit)="add()" class="space-y-3">
           <div class="flex flex-wrap gap-3">
-            <label class="flex flex-col text-xs text-gray-600">
+            <label class="flex flex-col text-xs text-slate-600">
               Date
               <input type="date" formControlName="date" class="input mt-1" />
             </label>
-            <label class="flex flex-col text-xs text-gray-600">
+            <label class="flex flex-col text-xs text-slate-600">
               Project
               <select formControlName="projectId" class="input mt-1 min-w-56">
                 <option [ngValue]="null" disabled>Choose a project</option>
@@ -71,10 +71,10 @@ function saveLastProject(id: number): void {
           <app-task-editor formControlName="tasks" (submitted)="add()" />
 
           @if (formError()) {
-            <p class="text-sm text-red-600">{{ formError() }}</p>
+            <p class="text-[13px] text-red-600">{{ formError() }}</p>
           }
           @if (notice()) {
-            <p class="text-sm text-green-700">{{ notice() }}</p>
+            <p class="text-[13px] text-green-700">{{ notice() }}</p>
           }
 
           <button type="submit" class="btn-primary" [disabled]="saving()">Add entry</button>
@@ -82,11 +82,11 @@ function saveLastProject(id: number): void {
       }
     </section>
 
-    <h2 class="mb-3 text-sm font-semibold text-gray-700">Logged today</h2>
+    <h2 class="mb-3 text-[13px] font-semibold text-slate-700">Logged today</h2>
     @if (!loaded()) {
-      <p class="text-sm text-gray-500">Loading…</p>
+      <p class="text-[13px] text-slate-500">Loading…</p>
     } @else if (entries().length === 0) {
-      <p class="text-sm text-gray-500">Nothing logged for today yet.</p>
+      <p class="text-[13px] text-slate-500">Nothing logged for today yet.</p>
     } @else {
       <div class="space-y-3">
         @for (entry of entries(); track entry.id) {

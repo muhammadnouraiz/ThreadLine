@@ -6,9 +6,9 @@ import { weekLabel } from '../../core/dates';
   selector: 'app-week-group',
   template: `
     <section class="mb-8">
-      <h2 class="mb-3 flex items-baseline gap-2 text-sm font-semibold text-gray-700">
+      <h2 class="mb-3 flex items-baseline gap-2 text-[13px] font-semibold text-slate-700">
         {{ label() }}
-        <span class="font-normal text-gray-400">· {{ count() }} {{ count() === 1 ? 'entry' : 'entries' }}</span>
+        <span class="font-normal text-slate-400">· {{ count() }} {{ count() === 1 ? 'entry' : 'entries' }}</span>
       </h2>
       <div class="space-y-3">
         <ng-content />

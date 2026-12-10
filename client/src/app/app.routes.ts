@@ -13,8 +13,13 @@ export const routes: Routes = [
     path: '',
     canActivateChild: [authGuard],
     children: [
-      { path: '', title: 'Today · Threadline', loadComponent: () => import('./pages/today/today').then((m) => m.TodayPage) },
-      { path: 'log', title: 'Log · Threadline', loadComponent: () => import('./pages/log/log').then((m) => m.LogPage) },
+      {
+        path: '',
+        title: 'Dashboard · Threadline',
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
+      },
+      { path: 'today', title: 'Log work · Threadline', loadComponent: () => import('./pages/today/today').then((m) => m.TodayPage) },
+      { path: 'log', title: 'Work log · Threadline', loadComponent: () => import('./pages/log/log').then((m) => m.LogPage) },
       {
         path: 'projects',
         title: 'Projects · Threadline',

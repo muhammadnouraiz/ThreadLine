@@ -1,20 +1,20 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
-import { Header } from './layout/header/header';
+import { Shell } from './layout/shell/shell';
 
+/** Logged in: sidebar + top bar around the pages. Logged out: just the login page. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header],
+  imports: [RouterOutlet, Shell],
   template: `
-    <div class="min-h-screen bg-gray-50 text-gray-900">
-      @if (auth.loggedIn()) {
-        <app-header />
-      }
-      <main class="mx-auto max-w-5xl px-4 py-8">
+    @if (auth.loggedIn()) {
+      <app-shell />
+    } @else {
+      <div class="min-h-screen bg-slate-50 text-slate-900">
         <router-outlet />
-      </main>
-    </div>
+      </div>
+    }
   `,
 })
 export class App {

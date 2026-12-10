@@ -1,24 +1,80 @@
 @import 'tailwindcss';
 
-/* A handful of shared classes so buttons and inputs look the same on every page. */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-size: 13px;
+  background: #f3f5f9;
+}
+
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+/* Shared classes so buttons, inputs and panels look the same on every page. */
 @layer components {
+  .seg {
+    @apply rounded-md px-2.5 py-1 text-slate-500 transition-colors hover:text-slate-800;
+  }
+
+  .seg-on {
+    @apply bg-white text-slate-900 shadow-sm;
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-[7px] text-[13px] font-medium text-white shadow-sm shadow-blue-600/20 transition-all duration-200 hover:-translate-y-px hover:bg-blue-700 hover:shadow-md hover:shadow-blue-600/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-[7px] text-[13px] font-medium text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-px hover:border-slate-300 hover:bg-slate-50 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center rounded px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input {
-    @apply rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-50;
+    @apply rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[13px] text-slate-900 transition outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-50;
   }
 
   .card {
-    @apply rounded-lg border border-gray-200 bg-white p-4;
+    @apply rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-shadow duration-300 hover:shadow-[0_6px_20px_-8px_rgba(15,23,42,0.12)];
+  }
+
+  .tile {
+    @apply rounded-lg border border-slate-200 bg-white px-4 pb-3 pt-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_28px_-12px_rgba(15,23,42,0.18)];
+  }
+
+  .tile-label {
+    @apply text-[10.5px] font-semibold uppercase leading-snug tracking-[0.06em] text-slate-500;
+  }
+
+  .panel {
+    @apply overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)];
+  }
+
+  .panel-head {
+    @apply flex items-center justify-between border-b border-slate-100 px-[18px] py-3.5;
+  }
+
+  .panel-title {
+    @apply text-[14px] font-semibold text-slate-900;
+  }
+
+  .panel-link {
+    @apply text-[12.5px] font-medium text-blue-600 hover:text-blue-700 hover:underline;
   }
 }

@@ -12,7 +12,7 @@ import { linesToTasks } from '../../core/tasks';
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => TaskEditor), multi: true }],
   template: `
     <textarea
-      class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm leading-6 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-50"
+      class="w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] leading-6 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50"
       [rows]="rows()"
       [placeholder]="placeholder()"
       [value]="text()"
@@ -21,7 +21,7 @@ import { linesToTasks } from '../../core/tasks';
       (blur)="onTouched()"
       (keydown)="onKeydown($event)"
     ></textarea>
-    <p class="mt-1 text-xs text-gray-500">
+    <p class="mt-1 text-xs text-slate-500">
       One task per line · {{ count() }} {{ count() === 1 ? 'task' : 'tasks' }} · Ctrl+Enter to save
     </p>
   `,

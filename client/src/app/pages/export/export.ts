@@ -19,13 +19,17 @@ function monthRange(day: string): { from: string; to: string } {
   selector: 'app-export-page',
   imports: [FormsModule],
   template: `
-    <h1 class="mb-1 text-2xl font-semibold">Export</h1>
-    <p class="mb-6 text-sm text-gray-500">A Word report in your usual layout, or a full JSON backup of everything.</p>
+    <div class="mb-6 flex flex-wrap items-start gap-3">
+      <div>
+        <h1 class="mb-1 text-[22px] font-semibold tracking-tight">Reports</h1>
+        <p class="text-[13px] text-slate-500">A Word report in your usual layout, or a full JSON backup of everything.</p>
+      </div>
+    </div>
 
     <section class="card space-y-6">
       <fieldset>
-        <legend class="mb-2 text-sm font-semibold text-gray-700">Format</legend>
-        <div class="flex flex-wrap gap-4 text-sm">
+        <legend class="mb-2 text-[13px] font-semibold text-slate-700">Format</legend>
+        <div class="flex flex-wrap gap-4 text-[13px]">
           <label class="flex items-center gap-2">
             <input type="radio" name="format" value="docx" [(ngModel)]="format" /> Word report (.docx)
           </label>
@@ -37,8 +41,8 @@ function monthRange(day: string): { from: string; to: string } {
 
       @if (format() === 'docx') {
         <fieldset>
-          <legend class="mb-2 text-sm font-semibold text-gray-700">Date range</legend>
-          <div class="flex flex-wrap gap-4 text-sm">
+          <legend class="mb-2 text-[13px] font-semibold text-slate-700">Date range</legend>
+          <div class="flex flex-wrap gap-4 text-[13px]">
             @for (option of rangeOptions; track option.value) {
               <label class="flex items-center gap-2">
                 <input type="radio" name="range" [value]="option.value" [(ngModel)]="range" /> {{ option.label }}
@@ -47,25 +51,25 @@ function monthRange(day: string): { from: string; to: string } {
           </div>
           @if (range() === 'custom') {
             <div class="mt-3 flex flex-wrap gap-3">
-              <label class="flex flex-col text-xs text-gray-600">
+              <label class="flex flex-col text-xs text-slate-600">
                 From
                 <input type="date" class="input mt-1" [(ngModel)]="customFrom" />
               </label>
-              <label class="flex flex-col text-xs text-gray-600">
+              <label class="flex flex-col text-xs text-slate-600">
                 To
                 <input type="date" class="input mt-1" [(ngModel)]="customTo" />
               </label>
             </div>
           }
-          <p class="mt-2 text-xs text-gray-500">{{ rangeText() }}</p>
+          <p class="mt-2 text-xs text-slate-500">{{ rangeText() }}</p>
         </fieldset>
 
         <fieldset>
-          <legend class="mb-2 text-sm font-semibold text-gray-700">Projects</legend>
-          <label class="mb-2 flex items-center gap-2 text-sm">
+          <legend class="mb-2 text-[13px] font-semibold text-slate-700">Projects</legend>
+          <label class="mb-2 flex items-center gap-2 text-[13px]">
             <input type="checkbox" [checked]="selected().size === 0" (change)="selectAll()" /> All projects
           </label>
-          <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <div class="flex flex-wrap gap-x-5 gap-y-2 text-[13px]">
             @for (p of projects(); track p.id) {
               <label class="flex items-center gap-2">
                 <input type="checkbox" [checked]="selected().has(p.id)" (change)="toggle(p.id)" />
@@ -77,16 +81,16 @@ function monthRange(day: string): { from: string; to: string } {
         </fieldset>
 
       } @else {
-        <p class="text-sm text-gray-600">
+        <p class="text-[13px] text-slate-600">
           The backup holds every project, folder rule, entry and task. Import it on the Import page to restore.
         </p>
       }
 
       @if (error()) {
-        <p class="text-sm text-red-600">{{ error() }}</p>
+        <p class="text-[13px] text-red-600">{{ error() }}</p>
       }
       @if (done()) {
-        <p class="text-sm text-green-700">Downloaded {{ done() }}</p>
+        <p class="text-[13px] text-green-700">Downloaded {{ done() }}</p>
       }
 
       <button type="button" class="btn-primary" [disabled]="busy()" (click)="download()">

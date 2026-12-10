@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EntryCard } from '../../components/entry-card/entry-card';
 import { WeekGroup } from '../../components/week-group/week-group';
 import { addDays, today, weekStart } from '../../core/dates';
@@ -17,18 +17,22 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** Approved entries grouped by week, newest first, with search and filters kept in the URL. */
 @Component({
   selector: 'app-log-page',
-  imports: [EntryCard, WeekGroup],
+  imports: [EntryCard, WeekGroup, RouterLink],
   template: `
-    <div class="mb-4 flex items-baseline justify-between">
-      <h1 class="text-2xl font-semibold">Log</h1>
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+      <h1 class="text-[22px] font-semibold tracking-tight">Log</h1>
       @if (loaded()) {
-        <p class="text-sm text-gray-500">
+        <p class="text-[13px] text-slate-500">
           {{ entries().length }} {{ entries().length === 1 ? 'entry' : 'entries' }}
           @if (filtered()) {
             <span>matching</span>
           }
         </p>
       }
+      <a routerLink="/import" class="btn-secondary ml-auto">
+        <svg viewBox="0 0 24 24" class="mr-1.5 h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+        Import
+      </a>
     </div>
 
     <section class="card mb-6 space-y-3">
@@ -43,7 +47,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
       />
 
       <div class="flex flex-wrap items-end gap-3">
-        <label class="flex flex-col text-xs text-gray-600">
+        <label class="flex flex-col text-xs text-slate-600">
           Project
           <select class="input mt-1 min-w-48" [value]="projectParam()" (change)="setParam('project', $event)">
             <option value="">All projects</option>
@@ -52,11 +56,11 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
             }
           </select>
         </label>
-        <label class="flex flex-col text-xs text-gray-600">
+        <label class="flex flex-col text-xs text-slate-600">
           From
           <input type="date" class="input mt-1" [value]="fromParam()" (change)="setParam('from', $event)" />
         </label>
-        <label class="flex flex-col text-xs text-gray-600">
+        <label class="flex flex-col text-xs text-slate-600">
           To
           <input type="date" class="input mt-1" [value]="toParam()" (change)="setParam('to', $event)" />
         </label>
@@ -64,20 +68,20 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
           <button type="button" class="btn-ghost" (click)="quickRange('week')">This week</button>
           <button type="button" class="btn-ghost" (click)="quickRange('month')">This month</button>
           @if (filtered()) {
-            <button type="button" class="btn-ghost text-indigo-600" (click)="clearAll()">Clear filters</button>
+            <button type="button" class="btn-ghost text-blue-600" (click)="clearAll()">Clear filters</button>
           }
         </div>
       </div>
     </section>
 
     @if (error()) {
-      <p class="card mb-6 text-sm text-red-600">{{ error() }}</p>
+      <p class="card mb-6 text-[13px] text-red-600">{{ error() }}</p>
     }
 
     @if (!loaded()) {
-      <p class="text-sm text-gray-500">Loading…</p>
+      <p class="text-[13px] text-slate-500">Loading…</p>
     } @else if (entries().length === 0 && !error()) {
-      <p class="text-sm text-gray-500">
+      <p class="text-[13px] text-slate-500">
         @if (filtered()) {
           Nothing matches these filters.
         } @else {

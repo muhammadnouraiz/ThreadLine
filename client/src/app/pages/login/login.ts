@@ -9,11 +9,11 @@ import { errorMessage } from '../../services/api.service';
   imports: [FormsModule],
   template: `
     <div class="mx-auto mt-16 max-w-sm">
-      <h1 class="text-2xl font-semibold">Threadline</h1>
-      <p class="mb-6 text-sm text-gray-500">Every thread of work, in one line.</p>
+      <h1 class="text-[22px] font-semibold tracking-tight">Threadline</h1>
+      <p class="mb-6 text-[13px] text-slate-500">Every thread of work, in one line.</p>
 
       <form class="card space-y-4" (ngSubmit)="submit()">
-        <label class="flex flex-col text-xs text-gray-600">
+        <label class="flex flex-col text-xs text-slate-600">
           Password
           <input
             type="password"
@@ -25,7 +25,7 @@ import { errorMessage } from '../../services/api.service';
           />
         </label>
         @if (error()) {
-          <p class="text-sm text-red-600">{{ error() }}</p>
+          <p class="text-[13px] text-red-600">{{ error() }}</p>
         }
         <button type="submit" class="btn-primary w-full" [disabled]="busy() || !password()">
           {{ busy() ? 'Logging in…' : 'Log in' }}

@@ -12,8 +12,8 @@ const MAX_BYTES = 4 * 1024 * 1024;
   selector: 'app-import-page',
   imports: [DatePipe, RouterLink],
   template: `
-    <h1 class="mb-1 text-2xl font-semibold">Import</h1>
-    <p class="mb-6 text-sm text-gray-500">
+    <h1 class="mb-1 text-[22px] font-semibold tracking-tight">Import</h1>
+    <p class="mb-6 text-[13px] text-slate-500">
       Upload your Word report (.docx) or a Threadline JSON backup. Nothing is saved until you confirm.
     </p>
 
@@ -23,22 +23,22 @@ const MAX_BYTES = 4 * 1024 * 1024;
           #fileInput
           type="file"
           accept=".docx,.json"
-          class="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100"
+          class="text-[13px] file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-[13px] file:font-medium file:text-blue-700 hover:file:bg-blue-100"
           (change)="onFile(fileInput)"
         />
         @if (reading()) {
-          <span class="text-sm text-gray-500">Reading the file…</span>
+          <span class="text-[13px] text-slate-500">Reading the file…</span>
         }
       </div>
-      <p class="mt-2 text-xs text-gray-500">.docx or .json, up to 4 MB.</p>
+      <p class="mt-2 text-xs text-slate-500">.docx or .json, up to 4 MB.</p>
       @if (error()) {
-        <p class="mt-3 text-sm text-red-600">{{ error() }}</p>
+        <p class="mt-3 text-[13px] text-red-600">{{ error() }}</p>
       }
     </section>
 
     @if (result(); as r) {
       <section class="card mb-6 border-green-200 bg-green-50">
-        <p class="text-sm text-green-800">
+        <p class="text-[13px] text-green-800">
           Imported {{ r.created }} {{ r.created === 1 ? 'entry' : 'entries' }}
           @if (r.skipped) {
             ({{ r.skipped }} duplicates skipped)
@@ -53,29 +53,29 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
     @if (preview(); as p) {
       <section class="card mb-6">
-        <h2 class="mb-3 text-sm font-semibold text-gray-700">Preview · {{ p.fileName }}</h2>
+        <h2 class="mb-3 text-[13px] font-semibold text-slate-700">Preview · {{ p.fileName }}</h2>
 
         <dl class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
           @for (stat of stats(); track stat.label) {
-            <div class="rounded-md bg-gray-50 px-3 py-2">
-              <dt class="text-xs text-gray-500">{{ stat.label }}</dt>
+            <div class="rounded-md bg-slate-50 px-3 py-2">
+              <dt class="text-xs text-slate-500">{{ stat.label }}</dt>
               <dd class="text-lg font-semibold" [class.text-amber-700]="stat.warn && stat.value > 0">{{ stat.value }}</dd>
             </div>
           }
         </dl>
 
         <div class="mb-4">
-          <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Projects</h3>
-          <ul class="space-y-1 text-sm">
+          <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Projects</h3>
+          <ul class="space-y-1 text-[13px]">
             @for (project of p.projects; track project.name) {
               <li>
                 {{ project.name }}
-                <span class="text-gray-500">· {{ project.entryCount }} {{ project.entryCount === 1 ? 'entry' : 'entries' }}</span>
+                <span class="text-slate-500">· {{ project.entryCount }} {{ project.entryCount === 1 ? 'entry' : 'entries' }}</span>
                 @if (project.isNew) {
-                  <span class="ml-1 rounded bg-indigo-50 px-1.5 py-0.5 text-xs text-indigo-700">new project</span>
+                  <span class="ml-1 rounded bg-blue-50 px-1.5 py-0.5 text-xs text-blue-700">new project</span>
                 }
                 @if (project.summary) {
-                  <span class="ml-1 text-xs text-gray-400">has summary</span>
+                  <span class="ml-1 text-xs text-slate-400">has summary</span>
                 }
               </li>
             }
@@ -85,7 +85,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
         @if (p.warnings.length) {
           <div class="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3">
             <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-amber-800">Check these</h3>
-            <ul class="list-disc space-y-0.5 pl-5 text-sm text-amber-900">
+            <ul class="list-disc space-y-0.5 pl-5 text-[13px] text-amber-900">
               @for (w of p.warnings; track $index) {
                 <li>{{ w }}</li>
               }
@@ -93,9 +93,9 @@ const MAX_BYTES = 4 * 1024 * 1024;
           </div>
         }
 
-        <div class="max-h-96 overflow-auto rounded-md border border-gray-200">
-          <table class="w-full text-left text-sm">
-            <thead class="sticky top-0 bg-gray-50 text-xs text-gray-500">
+        <div class="max-h-96 overflow-auto rounded-md border border-slate-200">
+          <table class="w-full text-left text-[13px]">
+            <thead class="sticky top-0 bg-slate-50 text-xs text-slate-500">
               <tr>
                 <th class="px-3 py-2 font-medium">Day</th>
                 <th class="px-3 py-2 font-medium">Project</th>
@@ -106,7 +106,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
             </thead>
             <tbody>
               @for (e of p.entries; track $index) {
-                <tr class="border-t border-gray-100 align-top" [class.text-gray-400]="e.duplicate">
+                <tr class="border-t border-slate-100 align-top" [class.text-slate-400]="e.duplicate">
                   <td class="whitespace-nowrap px-3 py-2">{{ dayLabel(e.date, e.endDate ?? null) }}</td>
                   <td class="whitespace-nowrap px-3 py-2">{{ e.project ?? 'No project' }}</td>
                   <td class="px-3 py-2">{{ e.tasks.length }}</td>
@@ -128,24 +128,24 @@ const MAX_BYTES = 4 * 1024 * 1024;
           </button>
           <button type="button" class="btn-secondary" [disabled]="saving()" (click)="clear(fileInput)">Cancel</button>
           @if (saving()) {
-            <span class="text-sm text-gray-500">Saving…</span>
+            <span class="text-[13px] text-slate-500">Saving…</span>
           }
         </div>
       </section>
     }
 
-    <h2 class="mb-3 text-sm font-semibold text-gray-700">Past imports</h2>
+    <h2 class="mb-3 text-[13px] font-semibold text-slate-700">Past imports</h2>
     @if (batchError()) {
-      <p class="text-sm text-red-600">{{ batchError() }}</p>
+      <p class="text-[13px] text-red-600">{{ batchError() }}</p>
     } @else if (batches().length === 0) {
-      <p class="text-sm text-gray-500">No imports yet.</p>
+      <p class="text-[13px] text-slate-500">No imports yet.</p>
     } @else {
       <div class="space-y-2">
         @for (b of batches(); track b.id) {
           <div class="card flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-            <span class="text-sm font-medium">{{ b.fileName }}</span>
-            <span class="text-xs text-gray-500">{{ b.uploadedAt | date: 'd MMM y, HH:mm' }}</span>
-            <span class="text-xs text-gray-500">
+            <span class="text-[13px] font-medium">{{ b.fileName }}</span>
+            <span class="text-xs text-slate-500">{{ b.uploadedAt | date: 'd MMM y, HH:mm' }}</span>
+            <span class="text-xs text-slate-500">
               {{ b.createdCount }} imported · {{ b.skippedCount }} skipped · {{ b.remainingEntries }} still present
             </span>
             <button type="button" class="btn-ghost ml-auto text-red-600 hover:bg-red-50" [disabled]="undoing() === b.id" (click)="undo(b)">

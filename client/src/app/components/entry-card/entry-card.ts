@@ -22,13 +22,13 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
   selector: 'app-entry-card',
   imports: [ReactiveFormsModule, ProjectBadge, TaskEditor],
   template: `
-    <article class="rounded-lg border border-gray-200 bg-white p-4">
+    <article class="rounded-lg border border-slate-200 bg-white p-4">
       @if (!editing()) {
         <header class="flex flex-wrap items-center gap-2">
-          <span class="text-sm font-medium text-gray-900">{{ dayLabel() }}</span>
+          <span class="text-[13px] font-medium text-slate-900">{{ dayLabel() }}</span>
           <app-project-badge [project]="entry().project" />
           @if (entry().source !== 'MANUAL') {
-            <span class="text-xs text-gray-400">{{ sourceLabel() }}</span>
+            <span class="text-xs text-slate-400">{{ sourceLabel() }}</span>
           }
           <span class="ml-auto flex gap-1">
             <button type="button" class="btn-ghost" (click)="startEdit()">Edit</button>
@@ -40,12 +40,12 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
 
 
 
-        <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul class="mt-3 list-disc space-y-1 pl-5 text-[13px] text-slate-700">
           @for (task of entry().tasks; track task.id) {
             <li>
               @for (part of highlightParts(task.text); track $index) {
                 @if (part.match) {
-                  <mark class="rounded-sm bg-yellow-200 px-0.5 text-gray-900">{{ part.text }}</mark>
+                  <mark class="rounded-sm bg-yellow-200 px-0.5 text-slate-900">{{ part.text }}</mark>
                 } @else {
                   {{ part.text }}
                 }
@@ -56,11 +56,11 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
       } @else {
         <form [formGroup]="form" (ngSubmit)="save()" class="space-y-3">
           <div class="flex flex-wrap gap-3">
-            <label class="flex flex-col text-xs text-gray-600">
+            <label class="flex flex-col text-xs text-slate-600">
               Date
               <input type="date" formControlName="date" class="input mt-1" />
             </label>
-            <label class="flex flex-col text-xs text-gray-600">
+            <label class="flex flex-col text-xs text-slate-600">
               Project
               <select formControlName="projectId" class="input mt-1 min-w-48">
                 @for (p of projectOptions(); track p.id) {
@@ -73,7 +73,7 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
           <app-task-editor formControlName="tasks" [rows]="Math.max(3, entry().tasks.length + 1)" (submitted)="save()" />
 
           @if (error()) {
-            <p class="text-sm text-red-600">{{ error() }}</p>
+            <p class="text-[13px] text-red-600">{{ error() }}</p>
           }
 
           <div class="flex gap-2">
@@ -84,7 +84,7 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
       }
 
       @if (error() && !editing()) {
-        <p class="mt-2 text-sm text-red-600">{{ error() }}</p>
+        <p class="mt-2 text-[13px] text-red-600">{{ error() }}</p>
       }
     </article>
   `,
