@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 import { DraftCountService } from '../../services/draft-count.service';
 
 /** Shared header: name, page links, Import / Export buttons. */
@@ -29,6 +30,7 @@ import { DraftCountService } from '../../services/draft-count.service';
         <div class="ml-auto flex gap-2">
           <a routerLink="/import" routerLinkActive="ring-2 ring-indigo-200" class="btn-secondary">Import</a>
           <a routerLink="/export" routerLinkActive="ring-2 ring-indigo-200" class="btn-primary">Export</a>
+          <button type="button" class="btn-ghost" (click)="logout()">Log out</button>
         </div>
       </div>
     </header>
@@ -36,6 +38,15 @@ import { DraftCountService } from '../../services/draft-count.service';
 })
 export class Header {
   protected readonly drafts = inject(DraftCountService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected logout(): void {
+    this.auth.logout().subscribe(() => {
+      this.drafts.count.set(0);
+      this.router.navigate(['/login']);
+    });
+  }
 
   protected readonly links = [
     { path: '/', label: 'Today' },

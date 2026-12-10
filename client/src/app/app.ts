@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AuthService } from './core/auth.service';
 import { Header } from './layout/header/header';
 
 @Component({
@@ -7,11 +8,15 @@ import { Header } from './layout/header/header';
   imports: [RouterOutlet, Header],
   template: `
     <div class="min-h-screen bg-gray-50 text-gray-900">
-      <app-header />
+      @if (auth.loggedIn()) {
+        <app-header />
+      }
       <main class="mx-auto max-w-5xl px-4 py-8">
         <router-outlet />
       </main>
     </div>
   `,
 })
-export class App {}
+export class App {
+  protected readonly auth = inject(AuthService);
+}

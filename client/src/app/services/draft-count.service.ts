@@ -2,6 +2,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, fromEvent } from 'rxjs';
+import { AuthService } from '../core/auth.service';
 import { ApiService } from './api.service';
 
 /**
@@ -12,6 +13,7 @@ import { ApiService } from './api.service';
 @Injectable({ providedIn: 'root' })
 export class DraftCountService {
   private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
 
   readonly count = signal(0);
 
@@ -29,6 +31,8 @@ export class DraftCountService {
   }
 
   refresh(): void {
+    // Logged out (or not yet known): nothing to count, and asking would only 401.
+    if (!this.auth.loggedIn()) return;
     this.api.listEntries({ status: 'DRAFT' }).subscribe({
       next: (drafts) => this.count.set(drafts.length),
       error: () => {

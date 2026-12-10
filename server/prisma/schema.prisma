@@ -91,3 +91,11 @@ model ImportBatch {
   uploadedAt   DateTime @default(now())
   entries      Entry[]
 }
+
+/// Failed-login counter for the single user. Kept in the database (not memory)
+/// because each Vercel instance has its own memory. One row, id = 1.
+model LoginGuard {
+  id          Int       @id @default(1)
+  failedCount Int       @default(0)
+  lockedUntil DateTime?
+}

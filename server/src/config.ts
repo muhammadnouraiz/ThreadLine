@@ -16,4 +16,8 @@ export const env = {
   reportAuthor: process.env.REPORT_AUTHOR?.trim() || 'Nouraiz',
   /** Bearer token Claude Code's /worklog sends to POST /api/inbox. */
   inboxToken: process.env.THREADLINE_TOKEN?.trim() || undefined,
+  /** Browser login password. */
+  appPassword: process.env.APP_PASSWORD || undefined,
+  /** Signs the login cookie. */
+  jwtSecret: process.env.JWT_SECRET?.trim() || undefined,
 };
