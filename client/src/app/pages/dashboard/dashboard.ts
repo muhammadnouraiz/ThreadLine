@@ -36,17 +36,44 @@ interface Slice {
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select
-            class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-sm focus:border-violet-500 focus:outline-none"
-            [value]="projectFilter()"
-            (change)="projectFilter.set($any($event.target).value)"
-            aria-label="Project"
-          >
-            <option value="all">All projects</option>
-            @for (p of projects(); track p.id) {
-              <option [value]="'' + p.id">{{ p.name }}</option>
+<div class="relative">
+            <button
+              type="button"
+              class="flex h-9 min-w-48 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 shadow-sm transition hover:border-slate-300"
+              [class.!border-violet-400]="menuOpen()"
+              (click)="menuOpen.set(!menuOpen())"
+              aria-haspopup="listbox"
+              [attr.aria-expanded]="menuOpen()"
+            >
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" [style.background]="selectedProject()?.color ?? 'conic-gradient(#ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444)'"></span>
+              <span class="truncate">{{ selectedProject()?.name ?? 'All projects' }}</span>
+              <svg viewBox="0 0 24 24" class="ml-auto h-4 w-4 text-slate-400 transition-transform" [class.rotate-180]="menuOpen()" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            @if (menuOpen()) {
+              <div class="fixed inset-0 z-40" (click)="menuOpen.set(false)"></div>
+              <ul role="listbox" class="absolute right-0 z-50 mt-1.5 max-h-72 w-full min-w-56 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 text-[13px] shadow-lg">
+                @for (o of projectOptions(); track o.id) {
+                  <li>
+                    <button
+                      type="button"
+                      role="option"
+                      [attr.aria-selected]="projectFilter() === o.id"
+                      class="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-slate-700 transition hover:bg-slate-100"
+                      [class.!bg-violet-50]="projectFilter() === o.id"
+                      [class.font-semibold]="projectFilter() === o.id"
+                      (click)="projectFilter.set(o.id); menuOpen.set(false)"
+                    >
+                      <span class="h-2.5 w-2.5 shrink-0 rounded-full" [style.background]="o.color"></span>
+                      <span class="truncate">{{ o.name }}</span>
+                      @if (projectFilter() === o.id) {
+                        <svg viewBox="0 0 24 24" class="ml-auto h-4 w-4 text-violet-600" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
             }
-          </select>
+          </div>
           <a routerLink="/export" class="btn-secondary">Export report</a>
         </div>
       </div>
@@ -319,6 +346,12 @@ export class DashboardPage implements OnInit {
     const f = this.projectFilter();
     return f === 'all' ? this.allEntries() : this.allEntries().filter((e) => String(e.project?.id) === f);
   });
+  protected readonly menuOpen = signal(false);
+  /** Choices for the project menu: "All projects" first, then each project with its color. */
+  protected readonly projectOptions = computed(() => [
+    { id: 'all', name: 'All projects', color: 'conic-gradient(#ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7, #ef4444)' },
+    ...this.projects().map((p) => ({ id: String(p.id), name: p.name, color: p.color })),
+  ]);
   protected readonly selectedProject = computed(() => {
     const f = this.projectFilter();
     return f === 'all' ? null : (this.projects().find((p) => String(p.id) === f) ?? null);

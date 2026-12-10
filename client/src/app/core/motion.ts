@@ -1,4 +1,4 @@
-import { Directive, ElementRef, afterNextRender, inject, input } from '@angular/core';
+import { Directive, ElementRef, afterNextRender, effect, inject, input } from '@angular/core';
 import { animate } from 'motion';
 
 /** True when the user asked the OS for less motion; animations are skipped then. */
@@ -49,24 +49,31 @@ export class Grow {
   }
 }
 
-/** Counts a number up from zero when it first renders. */
+/** Counts a number up from zero when it first renders, then animates to each new value. */
 @Directive({ selector: '[appCountUp]' })
 export class CountUp {
   readonly appCountUp = input.required<number>();
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
+  private shown = 0;
+  private running?: { stop: () => void };
 
   constructor() {
-    afterNextRender(() => {
+    effect(() => {
       const target = this.appCountUp();
       const node = this.el.nativeElement;
-      if (reducedMotion() || target === 0) {
+      this.running?.stop();
+      if (reducedMotion() || target === this.shown) {
+        this.shown = target;
         node.textContent = target.toLocaleString();
         return;
       }
-      animate(0, target, {
-        duration: 0.9,
+      this.running = animate(this.shown, target, {
+        duration: 0.6,
         ease: EASE,
-        onUpdate: (v) => (node.textContent = Math.round(v).toLocaleString()),
+        onUpdate: (v) => {
+          this.shown = Math.round(v);
+          node.textContent = this.shown.toLocaleString();
+        },
       });
     });
   }
