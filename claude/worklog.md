@@ -1,5 +1,5 @@
 ---
-description: Send today's work in this project to the Threadline inbox as a draft
+description: Send today's work in this project to the Threadline log (saved directly, no inbox)
 argument-hint: "[optional notes, e.g. gave demo to Sir]"
 allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), Bash(git diff:*), Bash(curl:*)
 ---
@@ -86,7 +86,7 @@ allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), B
    **Sent to Threadline** (or **Not sent** if it failed)
    - the bullets, one per line
 
-   Then one line from the reply: the project it was filed under, how many bullets were added and how many were already there. If the project is null, say: "No folder rule matched this folder; pick the project in the Threadline inbox."
+   Then one line from the reply: the project it was filed under, how many bullets were added and how many were already there. It is saved straight to the Log page.
 
    If the request failed, show the bullets anyway so nothing is lost, and say why:
    - connection refused or timed out: Threadline is not running. Start it with `npm run dev:server` in the Threadline folder (or check THREADLINE_URL), then run /worklog again.

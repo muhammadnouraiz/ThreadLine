@@ -1,5 +1,5 @@
 ---
-description: Send past days of work in this project (from git history) to the Threadline inbox, one draft per day
+description: Send past days of work in this project (from git history) to the Threadline log, one entry per day
 argument-hint: "[from date, e.g. 2026-12-01] [to date, optional, defaults to yesterday]"
 allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), Bash(git log:*), Bash(git config:*), Bash(curl:*)
 ---
@@ -50,7 +50,7 @@ allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), B
    JSON
    ```
 
-4. **Report back**: a short list of each day sent with its bullets, the project it was filed under, and how many bullets were added. End with: "Review and approve them in the Threadline Inbox."
+4. **Report back**: a short list of each day sent with its bullets, the project it was filed under, and how many bullets were added. End with: "They are saved straight to the Log."
 
    If a request fails, keep going with the other days, then show which days failed and why:
    - connection refused or timed out: Threadline is not running. Start it with `npm start` in the Threadline folder, then run the command again.

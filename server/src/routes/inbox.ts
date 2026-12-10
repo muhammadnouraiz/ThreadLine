@@ -100,7 +100,7 @@ inboxRouter.post('/', async (req, res) => {
     }
 
     const draft = await tx.entry.findFirst({
-      where: { date, source, status: 'DRAFT', ...scope },
+      where: { date, source, ...scope },
       include: { tasks: { orderBy: { order: 'desc' }, take: 1, select: { order: true } } },
       orderBy: { id: 'asc' },
     });
@@ -126,7 +126,7 @@ inboxRouter.post('/', async (req, res) => {
       data: {
         date,
         projectId: project?.id ?? null,
-        status: 'DRAFT',
+        status: 'APPROVED',
         source,
         folder,
         branch: body.branch ?? null,
