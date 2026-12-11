@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { backupEntry, backupProject } from '../lib/backup.js';
 import { idParam } from '../lib/validation.js';
 import { prisma } from '../lib/prisma.js';
+import { requireOwnerPassword } from '../lib/owner-password.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import { buildPreview, parseDocx, parseJson, saveImport } from '../services/importer.js';
 
@@ -78,6 +79,7 @@ importRouter.delete('/:id', async (req, res) => {
     where: { id },
     include: { _count: { select: { entries: true } } },
   });
+  await requireOwnerPassword(req.body);
   await prisma.importBatch.delete({ where: { id } });
   res.json({ removed: batch._count.entries });
 });

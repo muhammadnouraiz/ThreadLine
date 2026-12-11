@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ConfirmService } from '../../core/confirm';
+import { ConfirmService, run } from '../../core/confirm';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Project, ProjectInput } from '../../core/models';
@@ -251,19 +251,19 @@ export class ProjectsPage implements OnInit {
   }
 
   protected async remove(p: Project): Promise<void> {
+    const n = p.entryCount;
     const ok = await this.confirmer.ask({
       title: `Delete ${p.name}?`,
-      message: 'The project and its folder rules will be removed. This cannot be undone.',
+      message: n
+        ? `The project and all ${n} of its ${n === 1 ? 'entry' : 'entries'} (with their tasks) will be permanently deleted. This cannot be undone.`
+        : 'The project and its folder rules will be permanently deleted. This cannot be undone.',
       confirmText: 'Delete project',
+      withPassword: (password) => run(this.api.deleteProject(p.id, password)),
     });
     if (!ok) return;
     this.rowError.set(null);
-    this.api.deleteProject(p.id).subscribe({
-      next: () => {
-        this.projects.update((list) => list.filter((x) => x.id !== p.id));
-        if (this.editing()?.id === p.id) this.closeForm();
-      },
-      error: (err) => this.rowError.set({ id: p.id, message: errorMessage(err) }),
-    });
+    this.projects.update((list) => list.filter((x) => x.id !== p.id));
+    if (this.editing()?.id === p.id) this.closeForm();
   }
+
 }

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { nextProjectColor } from '../lib/colors.js';
 import { prisma } from '../lib/prisma.js';
+import { requireOwnerPassword } from '../lib/owner-password.js';
 import { normalizePath } from '../lib/folders.js';
 import { hexColor, idParam } from '../lib/validation.js';
 import { HttpError } from '../middleware/errorHandler.js';
@@ -133,13 +134,13 @@ projectsRouter.patch('/:id', async (req, res) => {
 
 projectsRouter.delete('/:id', async (req, res) => {
   const { id } = idParam.parse(req.params);
-  const project = await findProject(id);
-  if (project._count.entries > 0) {
-    throw new HttpError(
-      409,
-      `${project.name} still has ${project._count.entries} entries. Move or delete them first, or mark the project inactive.`,
-    );
-  }
-  await prisma.project.delete({ where: { id } });
-  res.status(204).end();
+  await findProject(id); // 404 before asking for the password
+  await requireOwnerPassword(req.body);
+  // The project and everything logged under it: entries (their tasks cascade), then the project.
+  const removed = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.entry.deleteMany({ where: { projectId: id } });
+    await tx.project.delete({ where: { id } });
+    return count;
+  });
+  res.json({ removedEntries: removed });
 });

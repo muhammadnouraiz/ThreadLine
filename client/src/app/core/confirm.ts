@@ -1,4 +1,7 @@
 import { Component, ElementRef, Injectable, effect, inject, signal, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Observable, firstValueFrom } from 'rxjs';
 import { animate } from 'motion';
 import { reducedMotion } from './motion';
 
@@ -10,6 +13,12 @@ export interface ConfirmOptions {
   cancelText?: string;
   /** Red button and warning icon for destructive actions (default true). */
   danger?: boolean;
+  /**
+   * Ask for the app password and run this with it. The dialog stays open
+   * (showing the error) until it succeeds or the user cancels; throw an Error
+   * with a readable message on failure.
+   */
+  withPassword?: (password: string) => Promise<void>;
 }
 
 interface OpenDialog extends ConfirmOptions {
@@ -32,6 +41,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 /** Renders the open confirmation, with a soft fade/scale in and out. Mounted once in the app root. */
 @Component({
   selector: 'app-confirm-dialog',
+  imports: [FormsModule],
   host: { '(document:keydown)': 'onKey($event)' },
   template: `
     @if (dialog(); as d) {
@@ -64,8 +74,28 @@ const EASE = [0.22, 1, 0.36, 1] as const;
               }
             </div>
           </div>
+          @if (d.withPassword) {
+            <form class="mt-4" (submit)="$event.preventDefault(); close(true)">
+              <label class="block text-[12px] font-medium text-slate-600" for="confirm-password">Enter your password to confirm</label>
+              <input
+                #pw
+                id="confirm-password"
+                type="password"
+                autocomplete="current-password"
+                class="input mt-1.5 w-full"
+                [class.!border-red-400]="error()"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event); error.set(null)"
+                name="password"
+                [disabled]="busy()"
+              />
+              @if (error()) {
+                <p #err class="mt-1.5 text-[12px] text-red-600">{{ error() }}</p>
+              }
+            </form>
+          }
           <div class="mt-5 flex justify-end gap-2">
-            <button type="button" class="btn-secondary" (click)="close(false)">{{ d.cancelText ?? 'Cancel' }}</button>
+            <button type="button" class="btn-secondary" [disabled]="busy()" (click)="close(false)">{{ d.cancelText ?? 'Cancel' }}</button>
             <button
               #ok
               type="button"
@@ -74,8 +104,13 @@ const EASE = [0.22, 1, 0.36, 1] as const;
                   ? 'inline-flex items-center justify-center rounded-lg bg-red-600 px-3.5 py-[7px] text-[13px] font-medium text-white shadow-sm shadow-red-600/20 transition-all duration-200 hover:-translate-y-px hover:bg-red-700 active:translate-y-0 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-200'
                   : 'btn-primary'
               "
+              [disabled]="busy() || (!!d.withPassword && !password())"
+              [class.opacity-50]="busy() || (!!d.withPassword && !password())"
               (click)="close(true)"
             >
+              @if (busy()) {
+                <svg viewBox="0 0 24 24" class="mr-1.5 h-3.5 w-3.5 animate-spin" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+              }
               {{ d.confirmText ?? 'Confirm' }}
             </button>
           </div>
@@ -90,6 +125,10 @@ export class ConfirmDialog {
   private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly ok = viewChild<ElementRef<HTMLButtonElement>>('ok');
+  private readonly pw = viewChild<ElementRef<HTMLInputElement>>('pw');
+  protected readonly password = signal('');
+  protected readonly error = signal<string | null>(null);
+  protected readonly busy = signal(false);
   private closing = false;
 
   constructor() {
@@ -98,6 +137,9 @@ export class ConfirmDialog {
       const d = this.service.current();
       if (d && d !== this.dialog()) {
         this.closing = false;
+        this.password.set('');
+        this.error.set(null);
+        this.busy.set(false);
         this.dialog.set(d);
       }
     });
@@ -105,7 +147,7 @@ export class ConfirmDialog {
       const panel = this.panel()?.nativeElement;
       const backdrop = this.backdrop()?.nativeElement;
       if (!panel || !backdrop) return;
-      this.ok()?.nativeElement.focus();
+      (this.pw() ?? this.ok())?.nativeElement.focus();
       if (reducedMotion()) return;
       animate(backdrop, { opacity: [0, 1] }, { duration: 0.2 });
       animate(panel, { opacity: [0, 1], scale: [0.94, 1], y: [10, 0] }, { duration: 0.32, ease: EASE });
@@ -114,7 +156,24 @@ export class ConfirmDialog {
 
   protected async close(result: boolean): Promise<void> {
     const d = this.dialog();
-    if (!d || this.closing) return;
+    if (!d || this.closing || this.busy()) return;
+    if (result && d.withPassword) {
+      if (!this.password()) return;
+      this.busy.set(true);
+      this.error.set(null);
+      try {
+        await d.withPassword(this.password());
+      } catch (e) {
+        this.busy.set(false);
+        this.error.set(e instanceof Error ? e.message : 'Something went wrong.');
+        this.password.set('');
+        setTimeout(() => this.pw()?.nativeElement.focus());
+        const panel = this.panel()?.nativeElement;
+        if (panel && !reducedMotion()) animate(panel, { x: [0, -8, 8, -5, 5, 0] }, { duration: 0.35 });
+        return;
+      }
+      this.busy.set(false);
+    }
     this.closing = true;
     const panel = this.panel()?.nativeElement;
     const backdrop = this.backdrop()?.nativeElement;
@@ -131,9 +190,19 @@ export class ConfirmDialog {
 
   protected onKey(event: KeyboardEvent): void {
     if (!this.dialog()) return;
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && !this.busy()) {
       event.preventDefault();
       this.close(false);
     }
+  }
+}
+
+/** Runs a delete request for `withPassword`, turning an HTTP error into a readable Error for the dialog. */
+export async function run(request: Observable<unknown>): Promise<void> {
+  try {
+    await firstValueFrom(request, { defaultValue: undefined });
+  } catch (err) {
+    const message = err instanceof HttpErrorResponse && typeof err.error?.error === 'string' ? err.error.error : 'Could not delete. Check your connection and try again.';
+    throw new Error(message);
   }
 }
