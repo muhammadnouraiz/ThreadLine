@@ -20,6 +20,7 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
  */
 @Component({
   selector: 'app-entry-card',
+  host: { class: 'block' },
   imports: [ReactiveFormsModule, ProjectBadge, TaskEditor],
   template: `
     <article class="rounded-lg border border-slate-200 bg-white p-4">
