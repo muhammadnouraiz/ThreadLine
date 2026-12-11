@@ -38,24 +38,45 @@ inboxRouter.get('/projects', async (req, res) => {
   });
 });
 
-const newProject = z.object({ name: z.string().trim().min(1, 'Name is required').max(100) });
+const newProject = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(100),
+  // The folder /worklog runs in; its last part becomes the project's folder rule.
+  folder: z.string().trim().max(500).nullish(),
+});
 
-/** Creates a project from /worklog (name only; color picked automatically). Reuses one with the same name. */
+/** "D:/Work/Hive-Learning" -> "hive-learning"; null for a drive root or a very short name. */
+function folderKeyword(folder: string | null | undefined): string | null {
+  const last = normalizePath(folder ?? '').split('/').pop() ?? '';
+  return last.length >= 3 && !last.endsWith(':') ? last : null;
+}
+
+/**
+ * Creates a project from /worklog: name, an automatic color, and the folder's
+ * name as its folder rule (unless another project already uses that keyword).
+ * Reuses a project with the same name.
+ */
 inboxRouter.post('/projects', async (req, res) => {
-  const { name } = newProject.parse(req.body);
+  const { name, folder } = newProject.parse(req.body);
   const existing = await prisma.project.findFirst({
     where: { name: { equals: name, mode: 'insensitive' } },
     select: { id: true, name: true },
   });
   if (existing) {
-    res.json({ ...existing, created: false });
+    res.json({ ...existing, created: false, folderRule: null });
     return;
   }
+  const keyword = folderKeyword(folder);
+  const taken = keyword ? await prisma.folderRule.findUnique({ where: { keyword } }) : null;
+  const rule = keyword && !taken ? keyword : null;
   const project = await prisma.project.create({
-    data: { name, color: await nextProjectColor() },
+    data: {
+      name,
+      color: await nextProjectColor(),
+      ...(rule ? { folderRules: { create: [{ keyword: rule }] } } : {}),
+    },
     select: { id: true, name: true },
   });
-  res.status(201).json({ ...project, created: true });
+  res.status(201).json({ ...project, created: true, folderRule: rule });
 });
 
 /** Two bullets are the same when they differ only in case, spacing or a final period. */
