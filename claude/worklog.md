@@ -63,7 +63,7 @@ allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), B
    - Tested class scheduling and attendance, and wrote what was still not working and why.
    - Merged the latest Legal Matters code and gave the demo with Sir and the stakeholders.
 
-1b. **Project description (only when the chosen project has none).** If `hasDescription` is false, also write a short summary of **what the project is**, not what was done today: 1 to 3 plain sentences saying what the product or system is, who it is for and what it does (e.g. "A learning platform for a school where coordinators run courses, live Zoom classes and attendance, and students watch recorded lessons."). No task lists, dates or fixes. Base it on the folder, the code and README you can see, and this conversation. If `hasDescription` is true, skip this and leave `summary` out. It is saved once; Threadline never overwrites an existing description.
+1b. **Project description (required when the chosen project has none).** If `hasDescription` is false (always the case for a project you just created), you MUST also write a short summary of **what the project is**, not what was done today: 1 to 3 plain sentences saying what the product or system is, who it is for and what it does (e.g. "A learning platform for a school where coordinators run courses, live Zoom classes and attendance, and students watch recorded lessons."). No task lists, dates or fixes. Base it on the folder, the code and README you can see, and this conversation. If `hasDescription` is true, skip this and leave `summary` out. It is saved once; Threadline never overwrites an existing description.
 
 2. **Send them** with one Bash call, filling in the JSON. Use the folder exactly as shown above with forward slashes (replace any `\` with `/`), and escape any `"` inside a bullet as `\"`. Never print, echo or show the token.
 
@@ -95,4 +95,5 @@ allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), B
    - connection refused or timed out: Threadline is not running. Start it with `npm run dev:server` in the Threadline folder (or check THREADLINE_URL), then run /worklog again.
    - HTTP 401: the token is wrong or missing. THREADLINE_TOKEN must be set in Windows and match Threadline's .env; restart VS Code after setting it.
    - HTTP 503: THREADLINE_TOKEN is missing from Threadline's .env.
-   - HTTP 400: show the server's error message.
+   - HTTP 400 saying the project has no description: write the description as in step 1b, add it as `"summary"`, and send again (do not ask the user).
+   - Any other HTTP 400: show the server's error message.

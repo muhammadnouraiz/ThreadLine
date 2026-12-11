@@ -99,6 +99,17 @@ inboxRouter.post('/', async (req, res) => {
     : await matchFolder(folder);
   if (body.projectId && !project) throw new HttpError(400, `No project with id ${body.projectId}`);
 
+  // A project must have a description. If it has none yet, this request has to bring one.
+  if (project && !body.summary) {
+    const current = await prisma.project.findUnique({ where: { id: project.id }, select: { summary: true } });
+    if (!current?.summary?.trim()) {
+      throw new HttpError(
+        400,
+        `${project.name} has no project description yet. Send "summary": 1 to 3 plain sentences saying what the project is, who it is for and what it does (not the work done), then try again.`,
+      );
+    }
+  }
+
   const result = await prisma.$transaction(async (tx) => {
     // Serialize concurrent /worklog calls for the same draft so they merge.
     const lockKey = `inbox:${body.date}:${source}:${project ? `p${project.id}` : `f${folder}`}`;
