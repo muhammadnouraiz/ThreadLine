@@ -26,6 +26,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/projects/projects').then((m) => m.ProjectsPage),
       },
       {
+        path: 'projects/:id',
+        title: 'Project · Threadline',
+        loadComponent: () => import('./pages/project-detail/project-detail').then((m) => m.ProjectDetailPage),
+      },
+      {
         path: 'import',
         title: 'Import · Threadline',
         loadComponent: () => import('./pages/import/import').then((m) => m.ImportPage),

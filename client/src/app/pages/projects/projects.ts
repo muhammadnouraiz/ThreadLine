@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { ConfirmService } from '../../core/confirm';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Project, ProjectInput } from '../../core/models';
@@ -89,10 +90,9 @@ import { ApiService, errorMessage } from '../../services/api.service';
         @for (p of projects(); track p.id) {
           <div class="group relative" [class.opacity-60]="!p.isActive">
             <a
-              [routerLink]="'/log'"
-              [queryParams]="{ project: p.id }"
+              [routerLink]="['/projects', p.id]"
               class="flex flex-col items-center gap-2 rounded-xl border border-transparent px-3 py-4 text-center transition hover:border-slate-200 hover:bg-white hover:shadow-sm"
-              [title]="'Open ' + p.name + ' in the log'"
+              [title]="'Open ' + p.name"
             >
               <svg viewBox="0 0 24 24" class="h-14 w-14 drop-shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5" [attr.fill]="p.color">
                 <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1a2 2 0 0 1 1.4.6L12.6 6H18.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
@@ -118,7 +118,7 @@ import { ApiService, errorMessage } from '../../services/api.service';
       <ul class="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
         @for (p of projects(); track p.id) {
           <li class="group flex items-center gap-3 px-4 py-2.5 transition hover:bg-slate-50" [class.opacity-60]="!p.isActive">
-            <a [routerLink]="'/log'" [queryParams]="{ project: p.id }" class="flex min-w-0 flex-1 items-center gap-3" [title]="'Open ' + p.name + ' in the log'">
+            <a [routerLink]="['/projects', p.id]" class="flex min-w-0 flex-1 items-center gap-3" [title]="'Open ' + p.name">
               <svg viewBox="0 0 24 24" class="h-7 w-7 shrink-0" [attr.fill]="p.color">
                 <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1a2 2 0 0 1 1.4.6L12.6 6H18.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
                 <path d="M3 9h18v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="#fff" fill-opacity=".18" />
@@ -149,6 +149,7 @@ import { ApiService, errorMessage } from '../../services/api.service';
 })
 export class ProjectsPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly confirmer = inject(ConfirmService);
 
   protected readonly projects = signal<Project[]>([]);
   protected readonly loaded = signal(false);
@@ -249,8 +250,13 @@ export class ProjectsPage implements OnInit {
     });
   }
 
-  protected remove(p: Project): void {
-    if (!confirm(`Delete the project ${p.name}?`)) return;
+  protected async remove(p: Project): Promise<void> {
+    const ok = await this.confirmer.ask({
+      title: `Delete ${p.name}?`,
+      message: 'The project and its folder rules will be removed. This cannot be undone.',
+      confirmText: 'Delete project',
+    });
+    if (!ok) return;
     this.rowError.set(null);
     this.api.deleteProject(p.id).subscribe({
       next: () => {

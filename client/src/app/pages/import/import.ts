@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { ConfirmService } from '../../core/confirm';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { entryDayLabel } from '../../core/dates';
@@ -159,6 +160,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 })
 export class ImportPage implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly confirmer = inject(ConfirmService);
 
   protected readonly preview = signal<ImportPreview | null>(null);
   protected readonly result = signal<ImportResult | null>(null);
@@ -236,11 +238,13 @@ export class ImportPage implements OnInit {
     this.error.set(null);
   }
 
-  protected undo(batch: ImportBatch): void {
+  protected async undo(batch: ImportBatch): Promise<void> {
     const n = batch.remainingEntries;
-    const ok = confirm(
-      `Undo the import of ${batch.fileName}?\n\nThis deletes its ${n} ${n === 1 ? 'entry' : 'entries'}, including any edits you made to them after importing. Projects it created are kept.`,
-    );
+    const ok = await this.confirmer.ask({
+      title: `Undo the import of ${batch.fileName}?`,
+      message: `This deletes its ${n} ${n === 1 ? 'entry' : 'entries'}, including any edits you made to them after importing. Projects it created are kept.`,
+      confirmText: 'Undo import',
+    });
     if (!ok) return;
 
     this.undoing.set(batch.id);
