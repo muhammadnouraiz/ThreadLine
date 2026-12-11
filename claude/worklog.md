@@ -33,13 +33,13 @@ allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), B
    - Always include an option labeled "New project" ("Create a new project; type its name under Other").
    - If the user picks "New project" without a name, ask once more for the name.
 
-   If the answer is a name that is not in the list (a new project), create it (the color is picked automatically):
+   If the answer is a name that is not in the list (a new project), create it (the color is picked automatically, and the folder's name is saved as its folder rule so /worklog recommends this project next time in this folder):
 
    ```bash
    curl -sS --max-time 10 -X POST "${THREADLINE_URL:-http://localhost:3000}/api/inbox/projects" \
      -H "Authorization: Bearer $THREADLINE_TOKEN" -H "Content-Type: application/json" \
      --data-binary @- <<'JSON'
-   {"name": "<project name>"}
+   {"name": "<project name>", "folder": "<folder from above>"}
    JSON
    ```
 
