@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Prisma } from '../generated/prisma/client.js';
 import { dateToDay, dayToDate } from '../lib/dates.js';
 import { prisma } from '../lib/prisma.js';
+import { requireOwnerPassword } from '../lib/owner-password.js';
 import { idParam, isoDay, taskList } from '../lib/validation.js';
 import { HttpError } from '../middleware/errorHandler.js';
 
@@ -140,6 +141,8 @@ entriesRouter.patch('/:id', async (req, res) => {
 
 entriesRouter.delete('/:id', async (req, res) => {
   const { id } = idParam.parse(req.params);
+  await prisma.entry.findUniqueOrThrow({ where: { id }, select: { id: true } });
+  await requireOwnerPassword(req.body);
   await prisma.entry.delete({ where: { id } });
   res.status(204).end();
 });

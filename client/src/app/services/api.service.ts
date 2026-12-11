@@ -36,8 +36,9 @@ export class ApiService {
     return this.http.patch<Project>(`/api/projects/${id}`, changes);
   }
 
-  deleteProject(id: number): Observable<void> {
-    return this.http.delete<void>(`/api/projects/${id}`);
+  /** Deletes the project and all its entries; needs the app password. */
+  deleteProject(id: number, password: string): Observable<{ removedEntries: number }> {
+    return this.http.delete<{ removedEntries: number }>(`/api/projects/${id}`, { body: { password } });
   }
 
   // Entries
@@ -58,8 +59,8 @@ export class ApiService {
     return this.http.patch<Entry>(`/api/entries/${id}`, changes);
   }
 
-  deleteEntry(id: number): Observable<void> {
-    return this.http.delete<void>(`/api/entries/${id}`);
+  deleteEntry(id: number, password: string): Observable<void> {
+    return this.http.delete<void>(`/api/entries/${id}`, { body: { password } });
   }
 
   approveEntry(id: number): Observable<Entry> {
@@ -91,8 +92,8 @@ export class ApiService {
     return this.http.get<ImportBatch[]>('/api/import/batches');
   }
 
-  undoImport(batchId: number): Observable<{ removed: number }> {
-    return this.http.delete<{ removed: number }>(`/api/import/${batchId}`);
+  undoImport(batchId: number, password: string): Observable<{ removed: number }> {
+    return this.http.delete<{ removed: number }>(`/api/import/${batchId}`, { body: { password } });
   }
 
   // Export

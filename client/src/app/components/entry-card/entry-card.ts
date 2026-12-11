@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { ConfirmService } from '../../core/confirm';
+import { ConfirmService, run } from '../../core/confirm';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { entryDayLabel, formatDay } from '../../core/dates';
 import { Entry, Project } from '../../core/models';
@@ -175,18 +175,9 @@ export class EntryCard {
       title: 'Delete this entry?',
       message: `${what} and its ${n} ${n === 1 ? 'task' : 'tasks'} will be removed. This cannot be undone.`,
       confirmText: 'Delete',
+      withPassword: (password) => run(this.api.deleteEntry(e.id, password)),
     });
-    if (!ok) return;
-
-    this.busy.set(true);
-    this.api.deleteEntry(e.id).subscribe({
-      next: () => {
-        this.deleted.emit(e.id);
-      },
-      error: (err) => {
-        this.busy.set(false);
-        this.error.set(errorMessage(err));
-      },
-    });
+    if (ok) this.deleted.emit(e.id);
   }
+
 }
