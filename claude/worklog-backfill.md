@@ -18,7 +18,7 @@ allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), B
 
 ## What to do
 
-0. **Ask which project**, exactly as /worklog does: fetch `GET ${THREADLINE_URL:-http://localhost:3000}/api/inbox/projects?folder=<folder>` with `Authorization: Bearer $THREADLINE_TOKEN` (never print the token), then use AskUserQuestion to offer the saved projects (the `matched` one first, marked " (Recommended)") plus a "New project" option. For a new name, create it with `POST .../api/inbox/projects` and body `{"name": "<name>", "folder": "<folder>"}` (the folder name becomes its folder rule). Keep the project's `id`. If the project has no description (`hasDescription` false), write one as /worklog does (1 to 3 plain sentences saying what the project is, who it is for and what it does; not the work done) and send it as `"summary"` in the first day's request only.
+0. **Ask which project**, exactly as /worklog does: fetch `GET ${THREADLINE_URL:-http://localhost:3000}/api/inbox/projects?folder=<folder>` with `Authorization: Bearer $THREADLINE_TOKEN` (never print the token), then use AskUserQuestion to offer the saved projects (the `matched` one first, marked " (Recommended)") plus a "New project" option. For a new name, create it with `POST .../api/inbox/projects` and body `{"name": "<name>", "folder": "<folder>"}` (the folder name becomes its folder rule). Keep the project's `id`. If the project has no description (`hasDescription` false, always true for a project you just created), you MUST write one as /worklog does (1 to 3 plain sentences saying what the project is, who it is for and what it does; not the work done) and send it as `"summary"` in the first day's request only.
 
 1. **Pick the date range.**
    - If the user gave a start date (any format, e.g. `2026-12-01`, `1 Dec`, `last week`), start there. If not, start 7 days before today.
@@ -55,4 +55,5 @@ allowed-tools: AskUserQuestion, Bash(pwd:*), Bash(date:*), Bash(git branch:*), B
    If a request fails, keep going with the other days, then show which days failed and why:
    - connection refused or timed out: Threadline is not running. Start it with `npm start` in the Threadline folder, then run the command again.
    - HTTP 401: the token is wrong or missing (THREADLINE_TOKEN in Windows must match Threadline's .env; restart VS Code after setting it).
-   - HTTP 400: show the server's error message.
+   - HTTP 400 saying the project has no description: add `"summary"` (see step 0) and send that day again.
+   - Any other HTTP 400: show the server's error message.
