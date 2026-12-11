@@ -152,7 +152,7 @@ interface Slice {
                   <div
                     [appGrow]="i"
                     [vertical]="true"
-                    class="w-full max-w-9 rounded-t-md transition-colors"
+                    class="w-full max-w-9 rounded-t-md transition-[height,background-color] duration-[900ms] ease-[cubic-bezier(.65,0,.35,1)]"
                     [class]="w.current ? 'bg-violet-600' : 'bg-violet-200 group-hover:bg-violet-400'"
                     [style.height.%]="w.height"
                   ></div>
@@ -183,9 +183,9 @@ interface Slice {
                       fill="none"
                       [attr.stroke]="s.color"
                       stroke-width="5"
-                      [attr.stroke-dasharray]="s.dash"
-                      [attr.stroke-dashoffset]="s.offset"
-                      class="transition-opacity hover:opacity-80"
+                      [style.stroke-dasharray]="s.dash"
+                      [style.stroke-dashoffset]="s.offset"
+                      class="transition-[stroke-dasharray,stroke-dashoffset,opacity] duration-[900ms] ease-[cubic-bezier(.65,0,.35,1)] hover:opacity-80"
                     />
                   }
                 </svg>
@@ -459,7 +459,10 @@ export class DashboardPage implements OnInit {
   });
 
   protected readonly slices = computed<Slice[]>(() => {
+    // Every project gets a ring segment (0 when it has no entries), so switching
+    // the project filter grows/shrinks segments smoothly instead of swapping them.
     const groups = new Map<string, { id: number | null; name: string; color: string; count: number }>();
+    for (const p of this.projects()) groups.set(String(p.id), { id: p.id, name: p.name, color: p.color, count: 0 });
     for (const e of this.entries()) {
       const key = e.project ? String(e.project.id) : 'none';
       const g = groups.get(key) ?? { id: e.project?.id ?? null, name: e.project?.name ?? 'No project', color: e.project?.color ?? '#94a3b8', count: 0 };
@@ -469,10 +472,12 @@ export class DashboardPage implements OnInit {
     const total = Math.max(1, this.entries().length);
     let start = 0;
     return [...groups.values()]
-      .sort((a, b) => b.count - a.count)
+      .sort((a, b) => b.count - a.count || (a.id ?? 0) - (b.id ?? 0))
       .map((g) => {
         const pct = (g.count / total) * 100;
-        const slice = { ...g, dash: `${Math.max(pct - 0.6, 0.1)} ${100 - Math.max(pct - 0.6, 0.1)}`, offset: -start };
+        const gap = pct >= 99.9 || pct === 0 ? 0 : 0.6;
+        const len = Math.max(pct - gap, 0);
+        const slice = { ...g, dash: `${len} ${100 - len}`, offset: -start };
         start += pct;
         return slice;
       });
