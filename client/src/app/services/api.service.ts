@@ -24,6 +24,10 @@ export class ApiService {
     return this.http.get<Project[]>('/api/projects');
   }
 
+  getProject(id: number): Observable<Project> {
+    return this.http.get<Project>(`/api/projects/${id}`);
+  }
+
   createProject(input: ProjectInput): Observable<Project> {
     return this.http.post<Project>('/api/projects', input);
   }

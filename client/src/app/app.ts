@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { ConfirmDialog } from './core/confirm';
 import { RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
 import { Shell } from './layout/shell/shell';
@@ -6,7 +7,7 @@ import { Shell } from './layout/shell/shell';
 /** Logged in: sidebar + top bar around the pages. Logged out: just the login page. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Shell],
+  imports: [RouterOutlet, Shell, ConfirmDialog],
   template: `
     @if (auth.loggedIn()) {
       <app-shell />
@@ -15,6 +16,7 @@ import { Shell } from './layout/shell/shell';
         <router-outlet />
       </div>
     }
+    <app-confirm-dialog />
   `,
 })
 export class App {

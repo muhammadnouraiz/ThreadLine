@@ -20,6 +20,8 @@ const inboxBody = z.object({
   tasks: taskList,
   // Chosen by the user in /worklog; when missing, the folder rules decide.
   projectId: z.number().int().positive().nullish(),
+  // Project description, used once: only saved when the project has none yet.
+  summary: z.string().trim().max(5000).nullish(),
 });
 
 
@@ -27,10 +29,13 @@ const inboxBody = z.object({
 inboxRouter.get('/projects', async (req, res) => {
   const folder = typeof req.query.folder === 'string' ? req.query.folder : '';
   const [projects, matched] = await Promise.all([
-    prisma.project.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.project.findMany({ where: { isActive: true }, select: { id: true, name: true, summary: true }, orderBy: { name: 'asc' } }),
     folder ? matchFolder(folder) : Promise.resolve(null),
   ]);
-  res.json({ projects, matched });
+  res.json({
+    projects: projects.map(({ summary, ...p }) => ({ ...p, hasDescription: Boolean(summary?.trim()) })),
+    matched,
+  });
 });
 
 const newProject = z.object({ name: z.string().trim().min(1, 'Name is required').max(100) });
@@ -134,9 +139,20 @@ inboxRouter.post('/', async (req, res) => {
     return { entryId: created.id, added: fresh.length };
   });
 
+  // One-time description: fill it only if the project still has none.
+  let descriptionSaved = false;
+  if (project && body.summary) {
+    const { count } = await prisma.project.updateMany({
+      where: { id: project.id, OR: [{ summary: null }, { summary: '' }] },
+      data: { summary: body.summary },
+    });
+    descriptionSaved = count > 0;
+  }
+
   res.status(result.added > 0 ? 201 : 200).json({
     status: 'ok',
     project: project?.name ?? null,
+    descriptionSaved,
     entryId: result.entryId,
     added: result.added,
     skipped: body.tasks.length - result.added,

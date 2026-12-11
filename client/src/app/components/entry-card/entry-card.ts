@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { ConfirmService } from '../../core/confirm';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { entryDayLabel, formatDay } from '../../core/dates';
 import { Entry, Project } from '../../core/models';
@@ -92,6 +93,7 @@ const SOURCE_LABELS: Record<Entry['source'], string> = {
 })
 export class EntryCard {
   private readonly api = inject(ApiService);
+  private readonly confirmer = inject(ConfirmService);
 
   readonly entry = input.required<Entry>();
   readonly projects = input<Project[]>([]);
@@ -165,10 +167,16 @@ export class EntryCard {
   }
 
 
-  protected remove(): void {
+  protected async remove(): Promise<void> {
     const e = this.entry();
     const what = `${formatDay(e.date)}${e.project ? ` · ${e.project.name}` : ''}`;
-    if (!confirm(`Delete the entry for ${what} and its ${e.tasks.length} tasks?`)) return;
+    const n = e.tasks.length;
+    const ok = await this.confirmer.ask({
+      title: 'Delete this entry?',
+      message: `${what} and its ${n} ${n === 1 ? 'task' : 'tasks'} will be removed. This cannot be undone.`,
+      confirmText: 'Delete',
+    });
+    if (!ok) return;
 
     this.busy.set(true);
     this.api.deleteEntry(e.id).subscribe({
